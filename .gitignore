@@ -1,7 +1,8 @@
 # File sisa / artefak lokal
 frontend - Salin.tar
 hme.php
-portfolio-pgim/
+# Folder proyek asli di root; salinan situs statis di frontend/public/portfolio-pgim tetap di-commit.
+/portfolio-pgim/
 
 # OS / editor
 .DS_Store

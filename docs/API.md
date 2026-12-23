@@ -32,7 +32,13 @@ Authorization: Bearer <token>
 Accept: application/json
 ```
 
-Endpoint login dibatasi rate limit 5 request/menit per IP; endpoint kontak 10 request/menit.
+Endpoint login dibatasi rate limit 10 request/menit per kombinasi email + IP (melebihi batas
+mengembalikan HTTP `429` dengan pesan `Terlalu banyak percobaan login. Coba lagi dalam N detik.`);
+endpoint kontak 10 request/menit.
+
+Input login dinormalisasi: email di-trim dan tidak peka huruf besar/kecil, password di-trim
+(spasi di awal/akhir tidak sengaja diabaikan). Password salah mengembalikan HTTP `401`
+`{ "message": "Email atau password salah." }`.
 
 ### `POST /api/admin/login` (alias: `POST /api/login`)
 
@@ -69,8 +75,8 @@ Mencabut token aktif. Response `{ "message": "Logout berhasil" }`.
 | GET | `/api/pages/{slug}` | Detail halaman berdasarkan slug (atau ID numerik) |
 | GET | `/api/services` | Daftar layanan (`short_description`, `description`, `icon`) |
 | GET | `/api/services/{slug}` | Detail layanan berdasarkan slug |
-| GET | `/api/portfolios` | Daftar portofolio terbaru beserta `images[]` |
-| GET | `/api/portfolios/{slug}` | Detail portofolio berdasarkan slug |
+| GET | `/api/portfolios` | Daftar portofolio terbaru beserta `images[]` dan `project_url` |
+| GET | `/api/portfolios/{slug}` | Detail portofolio berdasarkan slug (termasuk `project_url`) |
 | POST | `/api/contact` | Kirim pesan kontak/pelaporan |
 
 ### `POST /api/contact`
@@ -153,6 +159,11 @@ Field: `title` (wajib), `short_description` (wajib, maks. 255), `description` (o
 Field: `title` (wajib), `short_description` (wajib, maks. 255), `full_detail` (wajib),
 `project_date` (wajib, format tanggal `YYYY-MM-DD`), `images[]` (opsional, array gambar maks. 5 MB per file),
 `deleted_image_ids[]` (opsional saat update, ID gambar yang dihapus).
+
+Field opsional `project_url` (string maks. 500) adalah tautan demo/proyek. Nilainya harus diawali
+`http://`, `https://`, atau `/` (path internal, mis. `/portfolio-pgim/index.html`). Bila diisi,
+frontend menampilkan tombol **Lihat proyek (View)** yang membuka tautan di tab baru pada halaman
+detail `/portfolio/{slug}` dan penanda "Tersedia demo" pada kartu portofolio.
 
 ### Inbox Pesan Kontak
 

@@ -16,6 +16,7 @@ class PortfolioResource extends JsonResource
             'short_description' => $this->short_description,
             'full_detail' => $this->full_detail,
             'project_date' => $this->project_date ? $this->project_date->format('Y-m-d') : null,
+            'project_url' => $this->project_url,
             'images' => PortfolioImageResource::collection($this->whenLoaded('images')),
             'created_at' => $this->created_at ? $this->created_at->toISOString() : null,
             'updated_at' => $this->updated_at ? $this->updated_at->toISOString() : null,

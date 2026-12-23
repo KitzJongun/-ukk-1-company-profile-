@@ -16,20 +16,20 @@ Untuk melihat nama tiap skenario:
 ./vendor/bin/phpunit --testdox
 ```
 
-**Hasil terakhir:** `30 tests, 116 assertions` — **semua lulus** (PHP 8.5.12, PHPUnit 12.5.43).
+**Hasil terakhir:** `34 tests, 143 assertions` - **semua lulus** (PHP 8.5.12, PHPUnit 12.5.43).
 Test memakai `RefreshDatabase` pada database test sehingga tidak mengubah data MySQL pengembangan.
 
 | File Test | Cakupan | Jumlah Test |
 |---|---|---|
-| `tests/Feature/AuthTest.php` | Login benar/salah, validasi login, proteksi route admin tanpa token | 4 |
+| `tests/Feature/AuthTest.php` | Login benar/salah, toleransi huruf besar & spasi, pesan rate limit 429, validasi login, proteksi route admin tanpa token | 6 |
 | `tests/Feature/ContactTest.php` | Kirim pesan, pesan validasi komunikatif, field opsional, batas panjang pesan, honeypot anti-bot, inbox terpaginasi, tandai dibaca, hapus | 7 |
 | `tests/Feature/PageCrudTest.php` | Tambah (slug otomatis), ubah, hapus, validasi wajib | 4 |
 | `tests/Feature/ServiceCrudTest.php` | Tambah layanan dengan deskripsi, ubah, hapus, validasi | 4 |
-| `tests/Feature/PortfolioCrudTest.php` | Lihat daftar/detail publik & admin, tambah dengan galeri gambar, ubah + hapus gambar, hapus portofolio + file, validasi, tamu ditolak (401) | 6 |
+| `tests/Feature/PortfolioCrudTest.php` | Lihat daftar/detail publik & admin, tambah dengan galeri gambar, ubah + hapus gambar, hapus portofolio + file, simpan/ubah `project_url`, tolak link tidak aman, validasi, tamu ditolak (401) | 8 |
 | `tests/Feature/SettingTest.php` | Ambil pengaturan publik, perbarui pengaturan admin, validasi | 3 |
 | `tests/Feature/ExampleTest.php` | Route web dasar merespons sukses | 1 |
 | `tests/Unit/ExampleTest.php` | Contoh unit test | 1 |
-| **Total** | | **30** |
+| **Total** | | **34** |
 
 Contoh perintah menjalankan satu file:
 
@@ -100,11 +100,24 @@ Pemeriksaan dilakukan dengan Chrome headless (CDP) pada aplikasi yang berjalan.
 
 ### c. Alur manual admin
 
-- Login dengan `admin@example.com` / `password` → masuk dashboard.
-- CRUD Pages, Services (termasuk deskripsi layanan dan ikon), Portfolios (termasuk galeri gambar).
+- Login dengan `admin@example.com` / `password` → masuk dashboard; email dengan huruf besar
+  atau spasi di awal/akhir tetap berhasil, tombol "Tampilkan" password berfungsi, dan percobaan
+  berlebih menampilkan pesan batas percobaan berbahasa Indonesia.
+- CRUD Pages, Services (termasuk deskripsi layanan dan ikon), Portfolios (termasuk galeri gambar
+  dan field link demo/proyek `project_url`).
 - Inbox Pesan Kontak: pesan baru dari form kontak tampil, dapat ditandai dibaca dan dihapus.
 - Pengaturan situs: perubahan nilai tersimpan dan tampil di halaman publik.
 - Logout menghapus sesi dan mengembalikan ke halaman login.
+
+### d. Portofolio PGIM & tombol View
+
+| Skenario | Hasil |
+|---|---|
+| Situs statis `portfolio-pgim` | Tersaji dari `frontend/public/portfolio-pgim/` di `/portfolio-pgim/index.html` (desktop 1440px & mobile 390px tanpa overflow, 0 error console); redirect `/portfolio-pgim` → `/portfolio-pgim/index.html` |
+| Halaman `/portfolio` | Kartu "Portofolio PGIM" tampil dengan gambar sampul dan penanda "Tersedia demo"; tautan ke `/portfolio/portofolio-pgim` |
+| Detail `/portfolio/portofolio-pgim` | Tombol **Lihat proyek (View) ↗** tampil di desktop 1280px & mobile 390px (target 48px), membuka `/portfolio-pgim/index.html` di tab baru |
+| Klik tombol View | Berpindah ke situs Portofolio PGIM (judul "Rifa Bangkit Permana · Full Stack Developer") tanpa error runtime |
+| Gambar sampul | `/storage/portfolios/...` berstatus 200 (symlink `public/storage` aktif) |
 
 ## 5. Pemeriksaan Database
 
@@ -114,7 +127,8 @@ php artisan migrate:status
 ```
 
 Seluruh migrasi berstatus **Ran**, termasuk migrasi
-`2026_12_23_000000_add_description_to_services_table`. Skema selengkapnya di
+`2026_12_23_000000_add_description_to_services_table` dan
+`2026_12_23_000001_add_project_url_to_portfolios_table`. Skema selengkapnya di
 [`DATABASE.md`](DATABASE.md).
 
 ## 6. Ringkasan Kesesuaian Kebutuhan
@@ -124,5 +138,5 @@ Seluruh migrasi berstatus **Ran**, termasuk migrasi
 | Form pelaporan komunikatif | `ContactForm.jsx` + `ContactRequest.php`; test `ContactTest`; pengujian browser bagian 4a |
 | Kaidah UI/UX | [`UI_UX.md`](UI_UX.md), `DESIGN.md`, `UI_USER.md`, hasil responsif bagian 4 |
 | Database tambah/edit/hapus/lihat data | [`DATABASE.md`](DATABASE.md); test CRUD Page/Service/Portfolio; smoke test admin |
-| Running & testing | PHPUnit 30 lulus, `npm run build` sukses, smoke test 20 lulus, pengujian browser |
+| Running & testing | PHPUnit 34 lulus, `npm run build` sukses, smoke test 20 lulus, pengujian browser |
 | Dokumentasi kode | [`ARCHITECTURE.md`](ARCHITECTURE.md), [`API.md`](API.md), [`DATABASE.md`](DATABASE.md), [`UI_UX.md`](UI_UX.md), PHPDoc/JSDoc pada kode |

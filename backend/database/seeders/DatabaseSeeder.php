@@ -96,6 +96,27 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Portofolio PGIM: situs statis yang disajikan dari frontend/public/portfolio-pgim.
+        $pgimPortfolio = Portfolio::updateOrCreate(
+            ['slug' => 'portofolio-pgim'],
+            [
+                'title' => 'Portofolio PGIM',
+                'short_description' => 'Website portofolio pribadi dengan desain editorial dan animasi scroll.',
+                'full_detail' => "Portofolio PGIM adalah website portofolio pribadi yang menampilkan identitas, karya, rekam jejak, keahlian, dan kontak dalam format laporan editorial.\n\nHalaman dibangun dengan HTML, CSS, dan JavaScript murni, dilengkapi animasi scroll, navigasi bab, galeri proyek, serta tautan ke demo proyek lain. Situs ini dapat dibuka langsung melalui tombol Lihat proyek pada halaman detail portofolio.",
+                'project_date' => '2026-12-01',
+                'project_url' => '/portfolio-pgim/index.html',
+            ]
+        );
+
+        // Lampirkan gambar sampul hanya jika portofolio belum memiliki gambar.
+        $pgimCoverSource = database_path('seeders/assets/portfolio-pgim-cover.jpg');
+
+        if ($pgimPortfolio->images()->doesntExist() && is_file($pgimCoverSource)) {
+            $coverPath = 'portfolios/portfolio-pgim-cover.jpg';
+            Storage::disk('public')->put($coverPath, file_get_contents($pgimCoverSource));
+            $pgimPortfolio->images()->create(['image_path' => $coverPath]);
+        }
+
         // Pengaturan situs (opsional).
         $settings = [
             'site_name' => 'Nusantara Digital',

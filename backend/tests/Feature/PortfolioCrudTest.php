@@ -145,6 +145,56 @@ class PortfolioCrudTest extends TestCase
         Storage::disk('public')->assertMissing($imagePath);
     }
 
+    public function test_admin_bisa_menyimpan_dan_mengubah_link_proyek(): void
+    {
+        $createResponse = $this->postJson('/api/admin/portfolios', [
+            'title' => 'Portofolio PGIM',
+            'short_description' => 'Portofolio pribadi.',
+            'full_detail' => 'Detail proyek portofolio.',
+            'project_date' => '2026-12-01',
+            'project_url' => '/portfolio-pgim/index.html',
+        ]);
+
+        $createResponse
+            ->assertCreated()
+            ->assertJsonPath('data.slug', 'portofolio-pgim')
+            ->assertJsonPath('data.project_url', '/portfolio-pgim/index.html');
+
+        $portfolioId = $createResponse->json('data.id');
+
+        $this->getJson('/api/portfolios/portofolio-pgim')
+            ->assertOk()
+            ->assertJsonPath('data.project_url', '/portfolio-pgim/index.html');
+
+        $this->putJson("/api/admin/portfolios/{$portfolioId}", [
+            'project_url' => 'https://example.com/demo',
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.project_url', 'https://example.com/demo');
+
+        $this->assertDatabaseHas('portfolios', [
+            'id' => $portfolioId,
+            'project_url' => 'https://example.com/demo',
+        ]);
+    }
+
+    public function test_link_proyek_tidak_aman_ditolak(): void
+    {
+        $this->postJson('/api/admin/portfolios', [
+            'title' => 'Link Tidak Aman',
+            'short_description' => 'Deskripsi.',
+            'full_detail' => 'Detail.',
+            'project_date' => '2026-01-01',
+            'project_url' => 'javascript:alert(1)',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['project_url'])
+            ->assertJsonPath(
+                'errors.project_url.0',
+                'Link proyek harus diawali http://, https://, atau / (path internal).'
+            );
+    }
+
     public function test_portofolio_wajib_memiliki_data_utama(): void
     {
         $this->postJson('/api/admin/portfolios', [])

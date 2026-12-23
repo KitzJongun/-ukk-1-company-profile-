@@ -60,6 +60,20 @@ export function describeError(error) {
   const fieldErrors = Object.values(error?.errors ?? {}).flat();
   if (fieldErrors.length > 0) return fieldErrors[0];
 
+  if (error?.status === 429) {
+    const message = error?.message || "";
+    return /too many attempts/i.test(message) || !message
+      ? "Terlalu banyak percobaan. Silakan tunggu sebentar lalu coba lagi."
+      : message;
+  }
+
+  if (
+    error instanceof TypeError ||
+    /failed to fetch|networkerror|load failed/i.test(error?.message ?? "")
+  ) {
+    return "Tidak dapat terhubung ke server API. Pastikan backend Laravel sudah berjalan.";
+  }
+
   return error?.message || "Terjadi kesalahan. Silakan coba lagi.";
 }
 

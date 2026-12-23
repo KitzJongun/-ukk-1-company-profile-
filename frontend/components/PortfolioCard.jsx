@@ -24,6 +24,11 @@ export default function PortfolioCard({ portfolio }) {
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+        {portfolio.project_url && (
+          <span className="absolute left-3 top-3 z-10 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-brand-700 shadow-sm">
+            Tersedia demo
+          </span>
+        )}
         {cover ? (
           <Image
             src={cover}

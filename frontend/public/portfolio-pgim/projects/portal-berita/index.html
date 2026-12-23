@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portal berita sekolah dengan informasi terkini seputar nasional, teknologi, olahraga, hiburan, dan ekonomi." />
+    <title>Portal Berita Sekolah — PortalBerita.id</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="container">
+        <span id="jam">Memuat jam...</span>
+        <span aria-hidden="true">|</span>
+        <span>Selamat Datang di PortalBerita.id</span>
+      </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+      <div class="container navbar-content">
+        <a href="index.html" class="logo" aria-label="PortalBerita.id — Beranda">
+          <span class="logo-icon" aria-hidden="true">📰</span>
+          <span class="logo-text">PortalBerita<strong>.id</strong></span>
+        </a>
+        <nav aria-label="Navigasi utama">
+          <ul class="menu">
+            <li><a href="index.html" class="active" aria-current="page">Home</a></li>
+            <li><a href="nasional.html">Nasional</a></li>
+            <li><a href="teknologi.html">Teknologi</a></li>
+            <li><a href="olahraga.html">Olahraga</a></li>
+            <li><a href="hiburan.html">Hiburan</a></li>
+            <li><a href="ekonomi.html">Ekonomi</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="container">
+      <div class="layout-utama">
+        <div class="konten-berita">
+          <article class="headline-main">
+            <span class="badge-merah">Terkini</span>
+            <h1>KDM Soroti Kasus Jari Karyawati di Cikarang Putus Terjepit Mesin</h1>
+            <p class="excerpt">Gubernur Jawa Barat Dedi Mulyadi menyoroti insiden kerja yang menyebabkan jari seorang karyawati putus.</p>
+            <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=800" alt="Ilustrasi suasana kerja di kantor" />
+          </article>
+
+          <h2 class="section-title">Berita Lainnya</h2>
+          <div class="berita-grid">
+            <article class="card">
+              <img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600" alt="Laptop yang menampilkan kode HTML" loading="lazy" />
+              <div class="card-body">
+                <span class="badge-merah">Teknologi</span>
+                <h3><a href="#">Cara Membuat Website Pertamamu dengan HTML</a></h3>
+                <p>HTML adalah bahasa dasar untuk membuat website.</p>
+                <a href="#" class="read-more">Baca Selengkapnya &rarr;</a>
+              </div>
+            </article>
+            <article class="card">
+              <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?w=600" alt="Palet warna untuk desain website" loading="lazy" />
+              <div class="card-body">
+                <span class="badge-merah">Desain</span>
+                <h3><a href="#">Tips Memilih Warna Website yang Enak Dilihat</a></h3>
+                <p>Warna yang tepat bisa bikin website lebih profesional.</p>
+                <a href="#" class="read-more">Baca Selengkapnya &rarr;</a>
+              </div>
+            </article>
+            <article class="card">
+              <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=600" alt="Kode CSS di layar komputer" loading="lazy" />
+              <div class="card-body">
+                <span class="badge-merah">Tutorial</span>
+                <h3><a href="#">Panduan Lengkap CSS untuk Desain Web</a></h3>
+                <p>Belajar CSS dari dasar hingga bisa bikin layout rapi.</p>
+                <a href="#" class="read-more">Baca Selengkapnya &rarr;</a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <aside class="sidebar" aria-labelledby="judul-terpopuler">
+          <h2 class="sidebar-title" id="judul-terpopuler">Terpopuler</h2>
+          <div class="sidebar-item">
+            <span class="nomor">01</span>
+            <div>
+              <a href="#">Hasil FP2 Moto3 Qatar: Ega Positif 18</a>
+              <span class="kategori-tag">Olahraga</span>
+            </div>
+          </div>
+          <div class="sidebar-item">
+            <span class="nomor">02</span>
+            <div>
+              <a href="#">Hasil Liga Voli Korea: Megawati 18 Poin</a>
+              <span class="kategori-tag">Olahraga</span>
+            </div>
+          </div>
+          <div class="sidebar-item">
+            <span class="nomor">03</span>
+            <div>
+              <a href="#">Sulit Terima Partai Koalisi, Netanyahu</a>
+              <span class="kategori-tag">Internasional</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="container">
+        <p>&copy; 2026 PortalBerita.id — Dibuat oleh Kelas 10 PPLG 2.</p>
+      </div>
+    </footer>
+  </body>
+</html>

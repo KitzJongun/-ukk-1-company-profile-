@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { loginAdmin } from "@/lib/api";
@@ -8,7 +8,9 @@ import { setSession, describeError } from "@/lib/admin";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const passwordRef = useRef(null);
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -28,12 +30,25 @@ export default function AdminLoginPage() {
     setError("");
 
     try {
-      const result = await loginAdmin(form);
+      // Rapikan input: email tanpa spasi & lowercase, password tanpa spasi
+      // yang tidak sengaja (umum terjadi karena autofill/keyboard ponsel).
+      const result = await loginAdmin({
+        email: form.email.trim().toLowerCase(),
+        password: form.password.trim(),
+      });
       setSession({ token: result.token, admin: result.admin });
       router.replace("/admin/dashboard");
     } catch (requestError) {
       setError(describeError(requestError));
       setSubmitting(false);
+
+      if (requestError?.status === 401) {
+        // Tunggu React mengaktifkan kembali input (disabled=false) sebelum fokus.
+        window.requestAnimationFrame(() => {
+          passwordRef.current?.focus();
+          passwordRef.current?.select();
+        });
+      }
     }
   };
 
@@ -73,6 +88,9 @@ export default function AdminLoginPage() {
               type="email"
               autoComplete="username"
               inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               enterKeyHint="next"
               autoFocus
               required
@@ -84,14 +102,29 @@ export default function AdminLoginPage() {
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
-              Password
-            </label>
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+                Password
+              </label>
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-pressed={showPassword}
+                aria-label={showPassword ? "Sembunyikan password" : "Tampilkan password"}
+                className="rounded text-xs font-medium text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              >
+                {showPassword ? "Sembunyikan" : "Tampilkan"}
+              </button>
+            </div>
             <input
               id="password"
+              ref={passwordRef}
               name="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
               autoComplete="current-password"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               enterKeyHint="done"
               required
               value={form.password}

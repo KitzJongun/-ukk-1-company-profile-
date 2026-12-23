@@ -21,7 +21,9 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request)
     {
-        $admin = Admin::where('email', $request->email)->first();
+        // Pencarian email tidak peka huruf besar/kecil (kompatibel MySQL & SQLite).
+        $email = strtolower(trim((string) $request->email));
+        $admin = Admin::whereRaw('LOWER(email) = ?', [$email])->first();
 
         if (! $admin || ! Hash::check($request->password, $admin->password)) {
             return response()->json([

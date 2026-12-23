@@ -15,6 +15,7 @@ export default function PortfolioForm({ initial, onSaved, onCancel }) {
     short_description: initial?.short_description ?? "",
     full_detail: initial?.full_detail ?? "",
     project_date: initial?.project_date ?? today(),
+    project_url: initial?.project_url ?? "",
   });
   const [images, setImages] = useState([]);
   const [deletedIds, setDeletedIds] = useState([]);
@@ -123,6 +124,25 @@ export default function PortfolioForm({ initial, onSaved, onCancel }) {
           onChange={handleChange}
           disabled={submitting}
           className={fieldInputClass(fieldError(fieldErrors, "project_date"))}
+        />
+      </Field>
+
+      <Field
+        label="Link demo / proyek"
+        htmlFor="portfolio-url"
+        hint="Opsional. Tampil sebagai tombol Lihat proyek di halaman detail. Contoh: https://contoh.com atau /portfolio-pgim/index.html"
+        error={fieldError(fieldErrors, "project_url")}
+      >
+        <input
+          id="portfolio-url"
+          name="project_url"
+          type="text"
+          maxLength={500}
+          value={values.project_url}
+          onChange={handleChange}
+          disabled={submitting}
+          placeholder="https://contoh.com atau /portfolio-pgim/index.html"
+          className={fieldInputClass(fieldError(fieldErrors, "project_url"))}
         />
       </Field>
 

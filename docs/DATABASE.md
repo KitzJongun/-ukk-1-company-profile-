@@ -46,6 +46,7 @@ erDiagram
         varchar short_description
         text full_detail
         date project_date
+        varchar project_url "nullable"
         timestamp created_at
         timestamp updated_at
     }
@@ -124,7 +125,8 @@ Dibuat oleh `2026_11_04_111534_create_services_table.php` dan diperbarui oleh
 | `created_at`, `updated_at` | TIMESTAMP | Waktu pembuatan/perubahan |
 
 ### `portfolios` — proyek portofolio
-Dibuat oleh `2026_11_04_111524_create_portfolios_table.php`.
+Dibuat oleh `2026_11_04_111524_create_portfolios_table.php`, lalu ditambah kolom `project_url`
+oleh `2026_12_23_000001_add_project_url_to_portfolios_table.php`.
 
 | Kolom | Tipe | Keterangan |
 |---|---|---|
@@ -134,6 +136,7 @@ Dibuat oleh `2026_11_04_111524_create_portfolios_table.php`.
 | `short_description` | VARCHAR(255) | Ringkasan untuk kartu |
 | `full_detail` | TEXT | Detail proyek |
 | `project_date` | DATE | Tanggal proyek (cast `date`) |
+| `project_url` | VARCHAR(500) NULL | Tautan demo/proyek opsional (`http(s)://...` atau path internal `/...`), dipakai tombol Lihat proyek (View) |
 | `created_at`, `updated_at` | TIMESTAMP | Waktu pembuatan/perubahan |
 
 ### `portfolio_images` — galeri gambar portofolio
@@ -204,10 +207,13 @@ dipakai `POST` + `_method=PUT` agar PHP tetap mem-parsing file. Detail endpoint 
 
 `backend/database/seeders/DatabaseSeeder.php` mengisi:
 
-- Akun admin: `admin@example.com` / `password`.
+- Akun admin: `admin@example.com` / `password` (email selalu disimpan lowercase).
 - Halaman `about` (Tentang Kami) — slug lama `about-us` ikut dimigrasikan bila ada.
 - Tiga layanan: Pembuatan Website, Aplikasi Web, Desain UI/UX (masing-masing dengan `description`).
-- Satu portofolio contoh: Website Company Profile Klien A.
+- Dua portofolio: Website Company Profile Klien A, serta **Portofolio PGIM** (slug
+  `portofolio-pgim`, `project_url` = `/portfolio-pgim/index.html`) dengan gambar sampul dari
+  `database/seeders/assets/portfolio-pgim-cover.jpg` yang disalin ke `storage/app/public/portfolios`
+  dan dicatat di `portfolio_images` (hanya bila belum punya gambar, sehingga aman dijalankan ulang).
 - Pengaturan situs: `site_name`, `tagline`, `address`, `email`, `phone`, `working_hours`.
 
 ## Menjalankan & Memeriksa Database

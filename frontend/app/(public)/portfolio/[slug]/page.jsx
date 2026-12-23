@@ -71,6 +71,22 @@ export default async function PortfolioDetailPage({ params }) {
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
             {portfolio.short_description}
           </p>
+
+          {portfolio.project_url && (
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href={portfolio.project_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+              >
+                Lihat proyek (View) <span aria-hidden="true">↗</span>
+              </a>
+              <span className="text-xs text-slate-500">
+                Terbuka di tab baru
+              </span>
+            </div>
+          )}
         </div>
       </section>
 

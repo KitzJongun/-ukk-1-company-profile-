@@ -53,6 +53,7 @@ class PortfolioController extends Controller
             'short_description' => $validated['short_description'],
             'full_detail' => $validated['full_detail'],
             'project_date' => $validated['project_date'],
+            'project_url' => $validated['project_url'] ?? null,
         ]);
 
         $this->storeImages($request, $portfolio);
@@ -82,7 +83,7 @@ class PortfolioController extends Controller
 
         $portfolio->fill(array_intersect_key(
             $validated,
-            array_flip(['title', 'short_description', 'full_detail', 'project_date'])
+            array_flip(['title', 'short_description', 'full_detail', 'project_date', 'project_url'])
         ))->save();
 
         if (! empty($validated['deleted_image_ids'])) {

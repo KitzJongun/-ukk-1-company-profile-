@@ -14,7 +14,7 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        $email = env('ADMIN_EMAIL', 'admin@example.com');
+        $email = strtolower(trim(env('ADMIN_EMAIL', 'admin@example.com')));
 
         Admin::updateOrCreate(
             ['email' => $email],

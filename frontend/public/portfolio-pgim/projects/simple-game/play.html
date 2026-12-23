@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simple Game · Main sekarang</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2245%22 fill=%22%233b82f6%22/><text x=%2250%22 y=%2258%22 font-size=%2240%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-family=%22sans-serif%22 font-weight=%22bold%22>SG</text></svg>">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ====== Mengikutkan gaya sheet utama (kalau ada) ====== */
+  body {
+    margin: 0;
+    background: #0e0e10;
+    color: #f0f0f0;
+    font-family: 'Segoe UI', sans-serif;
+  }
+  #gameWrap {
+    position: relative;
+    margin: 16px auto;
+    max-width: 840px;
+    background: #1c1c20;
+    padding: 12px;
+    border-radius: 8px;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 800 / 420;
+    background: #6aa6c5;
+    border: 2px solid #222;
+    border-radius: 4px;
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+  .meta {
+    padding: 8px 4px 0;
+    color: #b8b8c0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .meta kbd {
+    background: #2a2a30;
+    border: 1px solid #444;
+    border-radius: 3px;
+    padding: 1px 6px;
+    color: #e8e8f0;
+    font-family: monospace;
+    font-size: 12px;
+  }
+  .row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .btn {
+    display: inline-block;
+    background: #2b2b33;
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid #3a3a44;
+    font-size: 14px;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover {
+    background: #3a3a46;
+    border-color: #5a5a68;
+  }
+  .btn--primary {
+    background: #3a6ea5;
+    border-color: #4b80b8;
+  }
+  .btn--primary:hover {
+    background: #4580b8;
+    border-color: #6095cc;
+  }
+  .badge {
+    margin-left: auto;
+    color: #9aa3b0;
+    font-size: 12px;
+  }
+  .titleBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin: 10px 0 0;
+    font-size: 20px;
+    letter-spacing: 0.3px;
+  }
+  .status {
+    text-align: center;
+    margin-top: 10px;
+    min-height: 22px;
+    color: #c8c8d0;
+    font-size: 14px;
+    font-style: italic;
+  }
+  .footerLinks {
+    text-align: center;
+    margin-top: 16px;
+    color: #6a6a76;
+    font-size: 12px;
+  }
+  .footerLinks a {
+    color: #9aa3b8;
+    text-decoration: none;
+    margin: 0 6px;
+  }
+  .footerLinks a:hover {
+    text-decoration: underline;
+    color: #c0c8d8;
+  }
+</style>
+</head>
+<body>
+  <main>
+    <h1>Simple Game — main sekarang</h1>
+
+    <div class="titleBar">
+      <a class="btn" href="index.html">← Galeri aset</a>
+      <a class="btn btn--primary" href="../index.html#karya">← Portofolio</a>
+      <span class="badge">pakai aset PNG asli project</span>
+    </div>
+
+    <div id="gameWrap">
+      <canvas id="gameCanvas" width="800" height="420"></canvas>
+      <div class="meta">
+        <span><kbd>←</kbd> <kbd>→</kbd> gerak &nbsp; <kbd>Spasi</kbd> <kbd>↑</kbd> loncat &nbsp; <kbd>R</kbd> reset</span>
+        <span style="margin-left:14px">Hindari musuh, kumpulin coin, selamatkan diri di ujung kanan.</span>
+      </div>
+    </div>
+
+    <div class="status" id="statusLine" aria-live="polite">Siap — tekan sebarang tombol untuk mulai.</div>
+
+    <div class="footerLinks">
+      <a href="index.html">Galeri aset</a> ·
+      <a href="../index.html#karya">Portofolio</a>
+    </div>
+  </main>
+
+<script>
+(function () {
+  'use strict';
+
+  // -------------------------------------------------
+  //  Konfigurasi path aset (relatif thd play.html)
+  // -------------------------------------------------
+  var BASE = 'assets/';
+  var PLAYER_IDLE   = BASE + 'player/Player.png';
+  var PLAYER_JUMP   = BASE + 'player/JUMP.png';
+  var PLAYER_FALL   = BASE + 'player/fall.png';
+  var PLAYER_WALK   = [
+    BASE + 'player/Walk1.png',
+    BASE + 'player/Walk2.png',
+    BASE + 'player/Walk3.png',
+    BASE + 'player/Walk4.png',
+    BASE + 'player/Walk5.png',
+    BASE + 'player/Walk6.png',
+    BASE + 'player/Walk7.png'
+  ];
+
+  var ENEMY_TYPES = {
+    floating:  BASE + 'enemies/enemyFloating_%d.png',
+    flying:    BASE + 'enemies/enemyFlyingAlt_%d.png',
+    spikey:    BASE + 'enemies/enemySpikey_%d.png',
+    walking:   BASE + 'enemies/enemyWalking_%d.png',
+    swimming:  BASE + 'enemies/enemySwimming_%d.png'
+  };
+  // frame index 1..4
+
+  var TILE_PATHS = {};
+  // tiles dengan nama 'tileN.png' atau 'N.png'
+  var TILES_SOURCE = [
+    'tile1.png','tile2.png','tile3.png','tile4.png',
+    'tile5.png','tile6.png','tile7.png',
+    'tile13.png','tile14.png','tile15.png',
+    '10.png','11.png','12.png','16.png','17.png','18.png',
+    '8.png','9.png'
+  ];
+  TILES_SOURCE.forEach(function (n, i) {
+    TILE_PATHS[n] = BASE + 'tiles/' + n;
+  });
+
+  var COIN_IMG       = BASE + 'ui/tbLompat.png';   // pacak coin pakai ikon lompat kalau coin sprite msh ada
+  var COIN_GLOW      = BASE + 'ui/tbLompat.png';
+
+  // HUD & bg
+  var HOME_SCREEN  = BASE + 'ui/TbHome.png';
+  var RESET_BTN    = BASE + 'ui/TbResetGame.png';
+
+  // -------------------------------------------------
+  //  Canvas & ctx
+  // -------------------------------------------------
+  var canvas = document.getElementById('gameCanvas');
+  var ctx    = canvas.getContext('2d');
+  var W = canvas.width;   // 800
+  var H = canvas.height;  // 420
+
+  // -------------------------------------------------
+  //  State global game
+  // -------------------------------------------------
+  var game = {
+    state: 'ready',   // ready | playing | dead | win
+    score: 0,
+    lives: 3,
+    time: 0,
+    frame: 0
+  };
+
+  // -------------------------------------------------
+  //  Player
+  // -------------------------------------------------
+  var player = {
+    x: 60,
+    y: H - 120,
+    w: 28,
+    h: 36,
+    vx: 0,
+    vy: 0,
+    onGround: false,
+    facing: 1,        // 1=right, -1=left
+    animWalkT: 0,
+    animJumpT: 0,
+    animFrame: 0,
+    aliveness: true,
+    // referensi sprite yang sedang di-show
+    currentSprite: null
+  };
+
+  // -------------------------------------------------
+  //  Level: platforms + coins + enemies
+  // -------------------------------------------------
+  // Setiap platform: { x, y, w, h }
+  var platforms = [
+    // tanah dasar (banyak segmen)
+    { x:0,    y:H-24, w:140, h:24 },
+    { x:150,  y:H-24, w:120, h:24 },
+    { x:280,  y:H-24, w:60,  h:24 },
+    { x:355,  y:H-50, w:120, h:24 },   // platform naik
+    { x:485,  y:H-24, w:140, h:24 },
+    { x:635,  y:H-70, w:100, h:24 },   // platform tinggi
+    { x:745,  y:H-24, w:60,  h:24 }
+  ];
+
+  // Celah antara platform (jembatan) pakai tile
+  var bridge = [
+    { x:140, y:H-40, w:10, h:16 },
+    { x:270, y:H-40, w:10, h:16 },
+    { x:475, y:H-40, w:10, h:16 },
+    { x:625, y:H-40, w:10, h:16 },
+    { x:735, y:H-40, w:10, h:16 }
+  ];
+
+  // Coins: { x, y, collected }
+  var coins = [
+    { x:180, y:H-60, collected:false },
+    { x:220, y:H-60, collected:false },
+    { x:390, y:H-80, collected:false },
+    { x:430, y:H-80, collected:false },
+    { x:520, y:H-60, collected:false },
+    { x:560, y:H-60, collected:false },
+    { x:670, y:H-100, collected:false },
+    { x:710, y:H-100, collected:false },
+    { x:770, y:H-60, collected:false }
+  ];
+
+  // Enemies: gerak otomatis
+  var enemies = [
+    // floating (gerak horizontal di atas platform)
+    { type:'floating',  x:200, y:H-90,  w:28, h:24, baseX:200, rangeX:80,  speed:1.2,  frame:1, alive:true },
+    { type:'floating',  x:500, y:H-90,  w:28, h:24, baseX:500, rangeX:70,  speed:-1.0, frame:1, alive:true },
+    // flying (gerak naik-turun)
+    { type:'flying',    x:360, y:H-150, w:28, h:24, baseY:H-150, rangeY:60, speed:1.6, frame:1, alive:true },
+    { type:'flying',    x:640, y:H-140, w:28, h:24, baseY:H-140, rangeY:50, speed:-1.4, frame:1, alive:true },
+    // walking (jalan di tanah)
+    { type:'walking',   x:100, y:H-48,  w:30, h:30, baseX:100, rangeX:120, speed:0.9, frame:1, alive:true },
+    { type:'walking',   x:760, y:H-48,  w:30, h:30, baseX:760, rangeX:-90, speed:-0.8, frame:1, alive:true }
+  ];
+
+  // -------------------------------------------------
+  //  Load semua aset
+  // -------------------------------------------------
+  var loadedAssets = {};
+  var loadQueue = 0;
+  var loadTotal  = 0;
+
+  function countLoads() {
+    var n = 1;  // player idle
+    n += PLAYER_WALK.length;
+    n += 1; // jump
+    n += 1; // fall
+    for (var t in ENEMY_TYPES) {
+      n += 4; // 4 frame tiap jenis
+    }
+    n += TILES_SOURCE.length;
+    n += 2; // coin & reset icon (pakai img yg sama)
+    // hitung
+    return n;
+  }
+  loadTotal = countLoads();
+
+  function loadImg(src) {
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      img.onload  = function () { res(img); };
+      img.onerror = function () {
+        // fallback: buat canvas kosong berwarna untuk hindari error
+        console.warn('Gagal load ' + src + ', pakai fallback');
+        var fallback = document.createElement('canvas');
+        fallback.width  = 32;
+        fallback.height = 32;
+        var fctx = fallback.getContext('2d');
+        fctx.fillStyle = '#555';
+        fctx.fillRect(0,0,32,32);
+        res(fallback);
+      };
+      img.src = src;
+    }).then(function (img) {
+      loadedAssets[src] = img;
+      loadQueue++;
+      updateLoadProgress();
+      return img;
+    });
+  }
+
+  function updateLoadProgress() {
+    var pct = Math.min(100, Math.floor(100 * loadQueue / loadTotal));
+    document.getElementById('statusLine').textContent =
+      'Memuat aset (' + loadQueue + ' / ' + loadTotal + ', ' + pct + '%)…';
+  }
+
+  // init sekau load semuanya selesai
+  var loadPromises = [];
+
+  // player idle
+  loadPromises.push(loadImg(PLAYER_IDLE).then(function (img) {
+    player.currentSprite = img;
+  }));
+
+  // walk frames
+  PLAYER_WALK.forEach(function (src) {
+    loadPromises.push(loadImg(src));
+  });
+
+  // jump + fall
+  loadPromises.push(loadImg(PLAYER_JUMP));
+  loadPromises.push(loadImg(PLAYER_FALL));
+
+  // enemies: tiap jenis 4 frame
+  for (var et in ENEMY_TYPES) {
+    var tmpl = ENEMY_TYPES[et];
+    for (var f = 1; f <= 4; f++) {
+      loadPromises.push(loadImg(tmpl.replace('%d', String(f))));
+    }
+  }
+
+  // tiles
+  for (var tn in TILE_PATHS) {
+    loadPromises.push(loadImg(TILE_PATHS[tn]));
+  }
+
+  // coin-inspired (pakai tbLompat.png saja sebagai placeholder)
+  loadPromises.push(loadImg(COIN_IMG));
+  loadPromises.push(loadImg(HOME_SCREEN));
+  loadPromises.push(loadImg(RESET_BTN));
+
+  Promise.all(loadPromises).then(function () {
+    document.getElementById('statusLine').textContent = 'Aset lengkap. Main sekarang!';
+    game.state = 'ready';
+    startLoop();
+  });
+
+  // -------------------------------------------------
+  //  Physics constants
+  // -------------------------------------------------
+  var GRAVITY      = 0.6;
+  var JUMP_VEL     = -9.5;
+  var MOVE_SPEED   = 4.2;
+  var FRICTION     = 0.82;
+  var MAX_FALL     = 12;
+
+  // -------------------------------------------------
+  //  Input
+  // -------------------------------------------------
+  var keys = {
+    left: false,
+    right: false,
+    jump: false,
+    jumpConsumed: false
+  };
+
+  window.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.left = true; e.preventDefault(); }
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.right = true; e.preventDefault(); }
+    if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') {
+      if (!keys.jump) {
+        keys.jump = true;
+        keys.jumpConsumed = false; // awal tiap tombol ditekan
+      }
+      e.preventDefault();
+    }
+    if (k === 'r' || k === 'R') {
+      resetGame();
+      e.preventDefault();
+    }
+    if (k === 'Enter' || k === ' ') {
+      if (game.state === 'ready' || game.state === 'dead' || game.state === 'win') {
+        startGame();
+        e.preventDefault();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', function (e) {
+    var k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keys.left = false; }
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') { keys.right = false; }
+    if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') {
+      keys.jump = false;
+    }
+  });
+
+  // Touch / mobile: tap kiri = move kiri, kanan = kanan, atas = loncat
+  var touchStartX = null;
+  canvas.addEventListener('touchstart', function (e) {
+    e.preventDefault();
+    var t = e.touches[0];
+    touchStartX = t.clientX;
+    handleTap(t.clientX, t.clientY, true);
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    e.preventDefault();
+    var t = e.touches[0];
+    var dx = t.clientX - touchStartX;
+    if (Math.abs(dx) > 20) {
+      keys.right = dx > 0;
+      keys.left  = dx < 0;
+      touchStartX = t.clientX;
+    }
+    handleTap(t.clientX, t.clientY, false);
+  }, { passive: false });
+
+  canvas.addEventListener('touchend', function (e) {
+    keys.left = false;
+    keys.right = false;
+    touchStartX = null;
+  });
+
+  function handleTap(cx, cy, isStart) {
+    var rect = canvas.getBoundingClientRect();
+    var fracX = (cx - rect.left) / rect.width;
+    var fracY = (cy - rect.top) / rect.height;
+    // tap bagian atas 40% = loncat
+    if (fracY < 0.4) {
+      if (!keys.jump) {
+        keys.jump = true;
+        keys.jumpConsumed = false;
+      }
+    }
+    if (isStart && game.state !== 'playing') {
+      startGame();
+    }
+  }
+
+  // -------------------------------------------------
+  //  Game flow
+  // -------------------------------------------------
+  function startGame() {
+    if (game.state === 'playing') return;
+    resetEntities();
+    game.state = 'playing';
+    game.score = 0;
+    game.lives = 3;
+    game.time  = 0;
+    updateStatus('Main sekarang!');
+  }
+
+  function resetGame() {
+    resetEntities();
+    game.state = 'ready';
+    game.score = 0;
+    game.lives = 3;
+    game.time  = 0;
+    player.aliveness = true;
+    player.onGround = false;
+    player.x = 60;
+    player.y = H - 120;
+    player.vx = 0;
+    player.vy = 0;
+    updateStatus('Dihapus. Tekan Enter / tap untuk main.');
+  }
+
+  function resetEntities() {
+    player.x = 60;
+    player.y = H - 120;
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = false;
+    player.aliveness = true;
+    player.facing = 1;
+    player.animFrame = 0;
+    player.animWalkT = 0;
+    player.animJumpT = 0;
+
+    enemies.forEach(function (e) {
+      e.x = e.baseX;
+      e.y = (e.baseY || (H - 48));
+      e.alive = true;
+      e.frame = 1;
+    });
+
+    coins.forEach(function (c) {
+      c.collected = false;
+    });
+
+    game.score = 0;
+    game.lives = 3;
+  }
+
+  function updateStatus(msg) {
+    document.getElementById('statusLine').textContent = msg;
+  }
+
+  // -------------------------------------------------
+  //  Physics/update
+  // -------------------------------------------------
+  function isColliding(px, py, pw, ph, r) {
+    return px < r.x + r.w && px + pw > r.x &&
+           py < r.y + r.h && py + ph > r.y;
+  }
+
+  function updatePlayer() {
+    if (!player.aliveness) {
+      // matikan fiziks, jatuh pelan
+      player.vy = Math.min(player.vy + GRAVITY * 0.4, MAX_FALL * 0.5);
+      player.y += player.vy;
+      return;
+    }
+
+    // input horizontal
+    if (keys.left) {
+      player.vx = -MOVE_SPEED;
+      player.facing = -1;
+    } else if (keys.right) {
+      player.vx = MOVE_SPEED;
+      player.facing = 1;
+    } else {
+      player.vx *= FRICTION;
+      if (Math.abs(player.vx) < 0.1) player.vx = 0;
+    }
+
+    // loncat
+    if (keys.jump && player.onGround && !keys.jumpConsumed) {
+      player.vy = JUMP_VEL;
+      player.onGround = false;
+      keys.jumpConsumed = true; // cegah loncat berulang
+    }
+    if (!keys.jump) {
+      keys.jumpConsumed = false;
+    }
+
+    // gravity
+    player.vy += GRAVITY;
+    if (player.vy > MAX_FALL) player.vy = MAX_FALL;
+
+    // move X
+    player.x += player.vx;
+    // wrap around?
+    if (player.x < 0) player.x = 0;
+    if (player.x > W - player.w) player.x = W - player.w;
+
+    // move Y
+    player.y += player.vy;
+
+    // collision dengan platform (resolve)
+    player.onGround = false;
+    for (var i = 0; i < platforms.length; i++) {
+      var p = platforms[i];
+      if (isColliding(player.x, player.y, player.w, player.h, p)) {
+        // dari atas? (player falling, y sebelumnya di atas)
+        var wasAbove = player.y + player.h - player.vy <= p.y;
+        if (player.vy >= 0 && wasAbove) {
+          player.y = p.y - player.h;
+          player.vy = 0;
+          player.onGround = true;
+        } else if (player.vy < 0) {
+          // dari bawah
+          player.y = p.y + p.h;
+          player.vy = 0;
+        } else {
+          // dari sisi (simplify: snap ke horizontal)
+          if (player.vx > 0) player.x = p.x - player.w;
+          else if (player.vx < 0) player.x = p.x + p.w;
+          player.vx = 0;
+        }
+      }
+    }
+    // collision dengan bridge tile (jembatan)
+    for (var b = 0; b < bridge.length; b++) {
+      var br = bridge[b];
+      if (isColliding(player.x, player.y, player.w, player.h, br)) {
+        var wasAbove = player.y + player.h - player.vy <= br.y;
+        if (player.vy >= 0 && wasAbove) {
+          player.y = br.y - player.h;
+          player.vy = 0;
+          player.onGround = true;
+        } else if (player.vy < 0) {
+          player.y = br.y + br.h;
+          player.vy = 0;
+        }
+      }
+    }
+
+    // jatuh ke luar layar => hidup berkurang
+    if (player.y > H + 50) {
+      loseLife();
+      return;
+    }
+
+    // animasi
+    if (!player.onGround) {
+      // jump / fall
+      player.animJumpT += 0.15;
+      if (player.animJumpT > 1) {
+        player.animJumpT = 0;
+        player.animFrame = (player.animFrame + 1) % 2;
+      }
+    } else if (Math.abs(player.vx) > 0.5) {
+      // walk
+      player.animWalkT += 0.18;
+      if (player.animWalkT > 1) {
+        player.animWalkT = 0;
+        player.animFrame = (player.animFrame + 1) % PLAYER_WALK.length;
+      }
+    } else {
+      player.animFrame = 0;
+    }
+
+    // coin collection
+    for (var c = 0; c < coins.length; c++) {
+      var coin = coins[c];
+      if (!coin.collected) {
+        var dx = (player.x + player.w/2) - coin.x;
+        var dy = (player.y + player.h/2) - coin.y;
+        if (Math.abs(dx) < 22 && Math.abs(dy) < 22) {
+          coin.collected = true;
+          game.score += 10;
+        }
+      }
+    }
+
+    // enemy collision
+    for (var e = 0; e < enemies.length; e++) {
+      var enemy = enemies[e];
+      if (!enemy.alive) continue;
+      if (isColliding(player.x, player.y, player.w, player.h, enemy)) {
+        // hanya kalau player di tanah & enemy dari atas? simplify: st lombok
+        loseLife();
+        return;
+      }
+    }
+
+    // win condition: sampai di platform akhir (x>730 & di tanah)
+    if (player.x > 730 && player.onGround) {
+      winGame();
+    }
+  }
+
+  function loseLife() {
+    game.lives--;
+    player.aliveness = false;
+    player.vy = -6;
+    player.vx = player.facing * 3;
+    updateStatus(' hidup berkurang! (' + game.lives + ' tersisa)');
+    if (game.lives <= 0) {
+      game.state = 'dead';
+      updateStatus('Game Over — tekan R atau tap untuk coba lagi.');
+    }
+  }
+
+  function winGame() {
+    game.state = 'win';
+    updateStatus('Selamat! Skor: ' + game.score + ' — tekan R / tap untuk main lagi.');
+  }
+
+  function updateEnemies() {
+    for (var i = 0; i < enemies.length; i++) {
+      var en = enemies[i];
+      if (!en.alive) continue;
+      en.frame = (en.frame % 4) + 1;
+
+      if (en.type === 'floating' || en.type === 'walking') {
+        en.x += en.speed;
+        if (en.x > en.baseX + en.rangeX) { en.speed = -Math.abs(en.speed); }
+        if (en.x < en.baseX - en.rangeX) { en.speed = Math.abs(en.speed); }
+      } else if (en.type === 'flying') {
+        en.y += Math.sin(game.time * en.speed) * 1.4;
+      } else if (en.type === 'swimming') {
+        en.x += en.speed;
+        if (en.x > en.baseX + en.rangeX) { en.speed = -Math.abs(en.speed); }
+        if (en.x < en.baseX - en.rangeX) { en.speed = Math.abs(en.speed); }
+        en.y = H - 80 + Math.sin(game.time * 1.2) * 8;
+      }
+    }
+    game.time += 0.05;
+  }
+
+  // -------------------------------------------------
+  //  Render
+  // -------------------------------------------------
+  function drawBackground() {
+    // langit
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#5a8fd4');
+    grad.addColorStop(1, '#bde0f5');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    // awan sederhana (fill tanpa image)
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    drawCloud(120, 50, 1.0);
+    drawCloud(340, 90, 0.8);
+    drawCloud(560, 40, 1.1);
+    drawCloud(700, 110, 0.7);
+
+    // ground baseline
+    ctx.fillStyle = '#5d7b3a';
+    ctx.fillRect(0, H-24, W, 24);
+    ctx.fillStyle = '#3e5a26';
+    ctx.fillRect(0, H-24, W, 6);
+  }
+
+  function drawCloud(x, y, s) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI*2);
+    ctx.arc(22, -4, 18, 0, Math.PI*2);
+    ctx.arc(-22, -2, 16, 0, Math.PI*2);
+    ctx.arc(10, -12, 14, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawTile(img, x, y, w, h) {
+    if (!img) {
+      ctx.fillStyle = '#8a7a5a';
+      ctx.fillRect(x, y, w, h);
+      return;
+    }
+    ctx.drawImage(img, x, y, w, h);
+  }
+
+  function drawPlayer() {
+    var img;
+    var drawX = player.x;
+    var drawY = player.y;
+
+    if (!player.aliveness) {
+      // mati: pakai fall sprite, redup
+      img = loadedAssets[PLAYER_FALL] || loadedAssets[PLAYER_IDLE];
+      ctx.globalAlpha = 0.6;
+    } else if (!player.onGround) {
+      img = loadedAssets[PLAYER_JUMP] || loadedAssets[PLAYER_IDLE];
+      ctx.globalAlpha = 1;
+    } else if (Math.abs(player.vx) > 0.5) {
+      // walk
+      var walkSrc = PLAYER_WALK[player.animFrame] || PLAYER_WALK[0];
+      img = loadedAssets[walkSrc] || loadedAssets[PLAYER_IDLE];
+      ctx.globalAlpha = 1;
+    } else {
+      img = loadedAssets[PLAYER_IDLE];
+      ctx.globalAlpha = 1;
+    }
+
+    if (img) {
+      // flip kalau facing kiri
+      if (player.facing === -1) {
+        ctx.save();
+        ctx.translate(drawX + player.w, drawY);
+        ctx.scale(-1, 1);
+        ctx.drawImage(img, 0, 0, player.w, player.h);
+        ctx.restore();
+      } else {
+        ctx.drawImage(img, drawX, drawY, player.w, player.h);
+      }
+    } else {
+      ctx.fillStyle = '#ff5533';
+      ctx.fillRect(drawX, drawY, player.w, player.h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawEnemy(en) {
+    if (!en.alive) return;
+    var tmpl = ENEMY_TYPES[en.type];
+    if (!tmpl) return;
+    var src = tmpl.replace('%d', String(en.frame));
+    var img = loadedAssets[src];
+    if (!img) {
+      ctx.fillStyle = '#aa4433';
+      ctx.fillRect(en.x, en.y, en.w, en.h);
+      return;
+    }
+    ctx.drawImage(img, en.x, en.y, en.w, en.h);
+  }
+
+  function drawCoins() {
+    for (var i = 0; i < coins.length; i++) {
+      var coin = coins[i];
+      if (coin.collected) continue;
+      var img = loadedAssets[COIN_IMG];
+      if (img) {
+        ctx.drawImage(img, coin.x - 8, coin.y - 8, 16, 16);
+      } else {
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, 8, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawPlatforms() {
+    // platform utama pakai tile image kalau ada
+    for (var i = 0; i < platforms.length; i++) {
+      var p = platforms[i];
+      var tileName = TILE_PATHS['tile1.png'] ? 'tile1.png' : null;
+      var img = loadedAssets[TILE_PATHS['tile1.png']] ||
+                loadedAssets[TILE_PATHS['tile2.png']] ||
+                null;
+      // pilih tile acak sesuai index
+      var idx = i % 3;
+      var key = ['tile1.png','tile2.png','tile3.png'][idx];
+      var tImg = loadedAssets[TILE_PATHS[key]] || null;
+      drawTile(tImg, p.x, p.y, p.w, p.h);
+      // border green untuk highlight platform
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+    }
+
+    // bridge tile
+    for (var b = 0; b < bridge.length; b++) {
+      var br = bridge[b];
+      var bImg = loadedAssets[TILE_PATHS['tile6.png']] || null;
+      drawTile(bImg, br.x, br.y, br.w, br.h);
+    }
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawBackground();
+    drawPlatforms();
+    drawCoins();
+    // enemies dulu (di bawah player kalau collide dr atas)
+    enemies.forEach(drawEnemy);
+    drawPlayer();
+
+    // HUD: skor & nyawa
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.fillRect(8, 8, 180, 36);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 15px Segoe UI, sans-serif';
+    ctx.fillText('Coins: ' + game.score, 16, 26);
+
+    var heartStr = '';
+    for (var h = 0; h < game.lives; h++) heartStr += '❤ ';
+    ctx.fillText('Nyawa: ' + heartStr, 110, 26);
+
+    // status akhir
+    if (game.state === 'dead') {
+      drawOverlay('Game Over', 'Tekan R / tap untuk coba lagi', '#c0392b');
+    } else if (game.state === 'win') {
+      drawOverlay('Selamat!', 'Skor: ' + game.score + '  ·  R / tap untuk main lagi', '#27ae60');
+    } else if (game.state === 'ready') {
+      drawOverlay('Simple Game', 'Tekan Enter / tap untuk mulai', '#2c3e50');
+    }
+  }
+
+  function drawOverlay(title, sub, color) {
+    ctx.fillStyle = 'rgba(0,0,0,0.40)';
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = color;
+    ctx.font = 'bold 44px Segoe UI, sans-serif';
+    ctx.fillText(title, W/2, H/2 - 20);
+    ctx.fillStyle = '#fff';
+    ctx.font = '18px Segoe UI, sans-serif';
+    ctx.fillText(sub, W/2, H/2 + 22);
+    ctx.textAlign = 'left';
+  }
+
+  // -------------------------------------------------
+  //  Main loop
+  // -------------------------------------------------
+  var running = false;
+  function startLoop() {
+    if (running) return;
+    running = true;
+    function tick() {
+      if (!running) return;
+      if (game.state === 'playing') {
+        updatePlayer();
+        updateEnemies();
+      } else {
+        // tetap animasi enemies pelan supaya hidup
+        updateEnemies();
+      }
+      render();
+      game.frame++;
+      requestAnimationFrame(tick);
+    }
+    tick();
+  }
+
+  // -------------------------------------------------
+  //  Init: gambar idle dahulu (ini dilakukan saat load)
+  // biar canvas nggak kosong
+  // -------------------------------------------------
+  // Menampilkan placeholder sampai aset siap
+  function drawPlaceholder() {
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#5a8fd4';
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.font = '20px Segoe UI, sans-serif';
+    ctx.fillText('Memuat aset…', W/2, H/2);
+    ctx.textAlign = 'left';
+  }
+  drawPlaceholder();
+  updateLoadProgress();
+
+  // expose reset via keyboard R handled in keydown
+
+  // biar tombol reset di UI juga jalan
+  window.resetGame = resetGame;
+})();
+</script>
+</body>
+</html>

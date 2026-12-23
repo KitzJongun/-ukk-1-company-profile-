@@ -7,6 +7,20 @@ const nextConfig = {
       { protocol: "https", hostname: "**" },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/portfolio-pgim",
+        destination: "/portfolio-pgim/index.html",
+        permanent: false,
+      },
+      {
+        source: "/portfolio-pgim/projects/portal-berita",
+        destination: "/portfolio-pgim/projects/portal-berita/index.html",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -20,6 +20,7 @@ class Portfolio extends Model
         'short_description',
         'full_detail',
         'project_date',
+        'project_url',
     ];
 
     protected function casts(): array

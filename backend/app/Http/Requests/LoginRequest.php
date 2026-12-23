@@ -11,6 +11,19 @@ class LoginRequest extends FormRequest
         return true;
     }
 
+    /**
+     * Normalisasi input sebelum validasi: email dirapikan (trim + lowercase)
+     * dan password di-trim agar spasi tidak sengaja dari keyboard/autofill
+     * tidak membuat login gagal.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'email' => is_string($this->email) ? strtolower(trim($this->email)) : $this->email,
+            'password' => is_string($this->password) ? trim($this->password) : $this->password,
+        ]);
+    }
+
     public function rules(): array
     {
         return [

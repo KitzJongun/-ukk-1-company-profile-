@@ -10,8 +10,8 @@ use App\Http\Controllers\Api\ServiceController;
 use App\Http\Controllers\Api\SettingController;
 
 // --- ROUTE PUBLIK ---
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
-Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
+Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::get('/pages', [PageController::class, 'index']);
 Route::get('/pages/{slug}', [PageController::class, 'show']);

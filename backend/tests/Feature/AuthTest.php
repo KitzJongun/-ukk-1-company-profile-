@@ -40,6 +40,39 @@ class AuthTest extends TestCase
         $this->assertArrayNotHasKey('password', $response->json('admin'));
     }
 
+    public function test_login_toleran_terhadap_huruf_besar_dan_spasi(): void
+    {
+        $this->admin();
+
+        $this->postJson('/api/admin/login', [
+            'email' => '  Admin@Example.COM ',
+            'password' => ' rahasia123 ',
+        ])
+            ->assertOk()
+            ->assertJsonPath('admin.email', 'admin@example.com');
+    }
+
+    public function test_login_dibatasi_dengan_pesan_yang_jelas(): void
+    {
+        $this->admin();
+
+        for ($attempt = 0; $attempt < 10; $attempt++) {
+            $this->postJson('/api/login', [
+                'email' => 'admin@example.com',
+                'password' => 'salah',
+            ])->assertStatus(401);
+        }
+
+        $response = $this->postJson('/api/login', [
+            'email' => 'admin@example.com',
+            'password' => 'salah',
+        ]);
+
+        $response->assertStatus(429);
+        $this->assertStringContainsString('Terlalu banyak percobaan login', $response->json('message'));
+        $this->assertStringContainsString('detik', $response->json('message'));
+    }
+
     public function test_login_gagal_dengan_password_salah(): void
     {
         $this->admin();

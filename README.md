@@ -24,6 +24,7 @@ Desain antarmuka dirancang terlebih dahulu menggunakan Figma:
 ukk-1/
 ├── backend/                # Laravel REST API (Sanctum, MySQL)
 ├── frontend/               # Next.js App Router + Tailwind CSS
+│   └── public/portfolio-pgim/  # Salinan situs statis Portofolio PGIM (dibuka dari tombol View)
 ├── docs/                   # Dokumentasi arsitektur, API, database, UI/UX, pengujian
 ├── scripts/smoke-test.ps1  # Smoke test end-to-end
 ├── DESIGN.md               # Sistem desain (warna, tipografi, spacing, komponen)
@@ -151,17 +152,17 @@ Frontend tersedia di `http://localhost:3000`.
 - Beranda
 - Tentang (konten dari halaman `about` yang dikelola admin)
 - Layanan (daftar + halaman detail dari deskripsi layanan)
-- Portofolio (daftar + halaman detail dengan galeri gambar)
+- Portofolio (daftar + halaman detail dengan galeri gambar dan tombol **Lihat proyek (View)** ke situs demo, termasuk Portofolio PGIM di `/portfolio-pgim/index.html`)
 - Kontak (informasi kontak dari pengaturan admin + formulir pelaporan/kontak komunikatif dengan validasi dua lapis, penanda wajib/opsional, teks bantuan, ringkasan error, fokus otomatis ke kolom bermasalah, penghitung karakter, dan status pengiriman)
 - SEO metadata, sitemap, dan robots.txt
 - Informasi kontak dinamis dari pengaturan situs
 
 ### Admin
-- Login dengan Laravel Sanctum
+- Login dengan Laravel Sanctum (toleran huruf besar/kecil dan spasi tak sengaja pada email/password, tombol tampilkan password, pesan batas percobaan dalam Bahasa Indonesia)
 - Dashboard ringkasan
 - CRUD halaman statis
 - CRUD layanan dengan upload ikon
-- CRUD portofolio dengan upload gambar
+- CRUD portofolio dengan upload gambar dan link demo/proyek opsional (`project_url`)
 - Inbox pesan kontak dengan paginasi
 - Pengaturan situs
 
@@ -188,7 +189,7 @@ Frontend tersedia di `http://localhost:3000`.
 
 ## Pengujian
 
-Backend (PHPUnit — 30 test, 116 assertion):
+Backend (PHPUnit — 34 test, 143 assertion):
 
 ```bash
 cd backend
