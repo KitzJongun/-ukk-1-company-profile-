@@ -65,7 +65,9 @@ export default function AdminPagesPage() {
       header: "Judul",
       render: (page) => (
         <div>
-          <p className="font-medium text-slate-900">{page.title}</p>
+          <p className="max-w-[140px] truncate font-medium text-slate-900 sm:max-w-none">
+            {page.title}
+          </p>
           <p className="text-xs text-slate-500">/{page.slug}</p>
         </div>
       ),
@@ -73,6 +75,7 @@ export default function AdminPagesPage() {
     {
       key: "updated_at",
       header: "Diperbarui",
+      className: "hidden sm:table-cell",
       render: (page) => formatDateTime(page.updated_at),
     },
     {
@@ -80,7 +83,7 @@ export default function AdminPagesPage() {
       header: "Aksi",
       className: "text-right",
       render: (page) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex w-[104px] flex-wrap justify-end gap-1.5 sm:w-auto sm:flex-nowrap sm:gap-2">
           <a
             href={`/p/${page.slug}`}
             target="_blank"

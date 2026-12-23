@@ -16,6 +16,7 @@ class StoreServiceRequest extends FormRequest
         return [
             'title' => 'required|string|max:255',
             'short_description' => 'required|string|max:255',
+            'description' => 'nullable|string',
             'icon' => 'nullable|image|max:5120',
         ];
     }

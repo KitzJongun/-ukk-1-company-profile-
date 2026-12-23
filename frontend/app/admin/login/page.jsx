@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { loginAdmin } from "@/lib/api";
-import { getToken, setSession, describeError } from "@/lib/admin";
+import { setSession, describeError } from "@/lib/admin";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -12,10 +12,9 @@ export default function AdminLoginPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Sudah punya token? langsung masuk dashboard.
-  useEffect(() => {
-    if (getToken()) router.replace("/admin/dashboard");
-  }, [router]);
+  // Redirect ke dashboard saat sudah punya sesi ditangani oleh middleware
+  // berdasarkan cookie `admin_token`, sehingga tidak terjadi redirect loop
+  // ketika localStorage dan cookie tidak sinkron.
 
   const handleChange = (event) => {
     const { name, value } = event.target;

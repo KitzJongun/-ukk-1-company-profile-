@@ -62,7 +62,7 @@ export default function AdminServicesPage() {
       key: "title",
       header: "Layanan",
       render: (service) => (
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           {service.icon ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -75,9 +75,11 @@ export default function AdminServicesPage() {
               {service.title?.trim().charAt(0).toUpperCase() || "?"}
             </span>
           )}
-          <div>
-            <p className="font-medium text-slate-900">{service.title}</p>
-            <p className="max-w-xs truncate text-xs text-slate-500">
+          <div className="min-w-0">
+            <p className="max-w-[115px] truncate font-medium text-slate-900 sm:max-w-none">
+              {service.title}
+            </p>
+            <p className="max-w-[115px] truncate text-xs text-slate-500 sm:max-w-xs">
               {service.short_description}
             </p>
           </div>
@@ -87,6 +89,7 @@ export default function AdminServicesPage() {
     {
       key: "updated_at",
       header: "Diperbarui",
+      className: "hidden sm:table-cell",
       render: (service) => formatDateTime(service.updated_at),
     },
     {
@@ -94,7 +97,7 @@ export default function AdminServicesPage() {
       header: "Aksi",
       className: "text-right",
       render: (service) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex w-[104px] flex-wrap justify-end gap-1.5 sm:w-auto sm:flex-nowrap sm:gap-2">
           <a
             href={`/services/${service.slug}`}
             target="_blank"

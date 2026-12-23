@@ -10,8 +10,19 @@ use App\Models\Page;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * CRUD halaman statis (mis. About).
+ *
+ * - Publik: GET /api/pages/{slug}
+ * - Admin: GET/POST/PUT/DELETE /api/admin/pages (butuh token Sanctum)
+ *
+ * Slug dibuat otomatis dari judul dan unik; gambar disimpan di disk `public`.
+ */
 class PageController extends Controller
 {
+    /**
+     * Daftar semua halaman (dipakai panel admin / halaman publik dinamis).
+     */
     public function index()
     {
         return PageResource::collection(Page::latest()->get());
@@ -33,6 +44,9 @@ class PageController extends Controller
         return new PageResource($page);
     }
 
+    /**
+     * Buat halaman baru dengan slug otomatis.
+     */
     public function store(StorePageRequest $request)
     {
         $validated = $request->validated();
@@ -52,6 +66,9 @@ class PageController extends Controller
         ], 201);
     }
 
+    /**
+     * Perbarui halaman; slug ikut diperbarui bila judul berubah.
+     */
     public function update(UpdatePageRequest $request, $id)
     {
         $page = Page::find($id);
@@ -89,6 +106,9 @@ class PageController extends Controller
         ], 200);
     }
 
+    /**
+     * Hapus halaman beserta file gambarnya.
+     */
     public function destroy($id)
     {
         $page = Page::find($id);

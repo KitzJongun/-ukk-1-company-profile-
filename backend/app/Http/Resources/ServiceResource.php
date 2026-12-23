@@ -15,6 +15,7 @@ class ServiceResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'short_description' => $this->short_description,
+            'description' => $this->description,
             'icon' => $this->icon ? url(Storage::disk('public')->url($this->icon)) : null,
             'created_at' => $this->created_at ? $this->created_at->toISOString() : null,
             'updated_at' => $this->updated_at ? $this->updated_at->toISOString() : null,

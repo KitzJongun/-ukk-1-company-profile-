@@ -59,7 +59,9 @@ export async function getServices(revalidate = 60) {
 
 export async function getService(slug) {
   try {
-    return await apiFetch(`/services/${encodeURIComponent(slug)}`);
+    const result = await apiFetch(`/services/${encodeURIComponent(slug)}`);
+    // Laravel JsonResource membungkus payload dalam `{ data: ... }`.
+    return result?.data ?? result;
   } catch {
     return null;
   }
@@ -85,7 +87,8 @@ export async function getLatestPortfolios(limit = 3) {
 
 export async function getPortfolio(slug) {
   try {
-    return await apiFetch(`/portfolios/${encodeURIComponent(slug)}`);
+    const result = await apiFetch(`/portfolios/${encodeURIComponent(slug)}`);
+    return result?.data ?? result;
   } catch {
     return null;
   }
@@ -93,7 +96,8 @@ export async function getPortfolio(slug) {
 
 export async function getPage(slug) {
   try {
-    return await apiFetch(`/pages/${encodeURIComponent(slug)}`);
+    const result = await apiFetch(`/pages/${encodeURIComponent(slug)}`);
+    return result?.data ?? result;
   } catch {
     return null;
   }

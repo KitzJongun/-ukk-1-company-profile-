@@ -95,7 +95,7 @@ export default async function PortfolioDetailPage({ params }) {
           <h2 className="text-xl font-semibold text-slate-900">Tentang proyek</h2>
           <div className="mt-4 space-y-4 text-base leading-relaxed text-slate-700">
             {paragraphs.length > 0 ? (
-              paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
+              paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)
             ) : (
               <p>{portfolio.short_description}</p>
             )}

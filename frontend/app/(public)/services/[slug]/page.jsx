@@ -26,6 +26,10 @@ export default async function ServiceDetailPage({ params }) {
   if (!service) notFound();
 
   const others = services.filter((item) => item.id !== service.id).slice(0, 3);
+  const descriptionParagraphs = (service.description ?? "")
+    .split(/\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 
   return (
     <>
@@ -72,21 +76,36 @@ export default async function ServiceDetailPage({ params }) {
 
       <section className="container-page grid gap-10 py-12 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Yang Anda dapatkan
-          </h2>
-          <ul className="mt-4 space-y-3 text-base leading-relaxed text-slate-700">
-            {[
-              `Pengerjaan ${service.title} yang disesuaikan dengan kebutuhan bisnis Anda.`,
-              "Diskusi kebutuhan dan estimasi waktu sebelum pekerjaan dimulai.",
-              "Penyerahan hasil beserta panduan penggunaan untuk tim Anda.",
-            ].map((item) => (
-              <li key={item} className="flex gap-3">
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
+          {descriptionParagraphs.length > 0 ? (
+            <>
+              <h2 className="text-xl font-semibold text-slate-900">
+                Detail layanan
+              </h2>
+              <div className="mt-4 space-y-4 text-base leading-relaxed text-slate-700">
+                {descriptionParagraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+            </>
+          ) : (
+            <>
+              <h2 className="text-xl font-semibold text-slate-900">
+                Yang Anda dapatkan
+              </h2>
+              <ul className="mt-4 space-y-3 text-base leading-relaxed text-slate-700">
+                {[
+                  `Pengerjaan ${service.title} yang disesuaikan dengan kebutuhan bisnis Anda.`,
+                  "Diskusi kebutuhan dan estimasi waktu sebelum pekerjaan dimulai.",
+                  "Penyerahan hasil beserta panduan penggunaan untuk tim Anda.",
+                ].map((item) => (
+                  <li key={item} className="flex gap-3">
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand-600" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
 
         <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6">

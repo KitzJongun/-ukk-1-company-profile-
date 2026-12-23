@@ -16,6 +16,7 @@ class UpdateServiceRequest extends FormRequest
         return [
             'title' => 'sometimes|required|string|max:255',
             'short_description' => 'sometimes|required|string|max:255',
+            'description' => 'sometimes|nullable|string',
             'icon' => 'nullable|image|max:5120',
             'remove_icon' => 'sometimes|boolean',
         ];

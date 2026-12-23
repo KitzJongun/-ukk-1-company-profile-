@@ -6,6 +6,10 @@ use App\Models\Concerns\HasSlug;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * Proyek portofolio (tabel `portfolios`).
+ * Memiliki banyak gambar galeri melalui relasi `images()`.
+ */
 class Portfolio extends Model
 {
     use HasSlug;
@@ -25,6 +29,9 @@ class Portfolio extends Model
         ];
     }
 
+    /**
+     * Gambar galeri milik portofolio ini.
+     */
     public function images(): HasMany
     {
         return $this->hasMany(PortfolioImage::class);

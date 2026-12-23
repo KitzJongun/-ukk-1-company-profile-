@@ -8,8 +8,17 @@ use App\Http\Resources\ContactResource;
 use App\Models\Contact;
 use Illuminate\Http\Request;
 
+/**
+ * Formulir kontak publik dan inbox pesan untuk admin.
+ *
+ * - Publik: POST /api/contact (rate limit 10 request/menit)
+ * - Admin: list terpaginasi, filter `unread=1`, tandai dibaca, hapus
+ */
 class ContactController extends Controller
 {
+    /**
+     * Simpan pesan baru dari pengunjung dengan status awal belum dibaca.
+     */
     public function store(ContactRequest $request)
     {
         $validated = $request->validated();
@@ -28,6 +37,9 @@ class ContactController extends Controller
         ], 201);
     }
 
+    /**
+     * Inbox admin: daftar pesan terbaru, mendukung paginasi & filter unread.
+     */
     public function index(Request $request)
     {
         $perPage = min(max((int) $request->query('per_page', 10), 1), 100);
@@ -41,6 +53,9 @@ class ContactController extends Controller
         return ContactResource::collection($query->paginate($perPage));
     }
 
+    /**
+     * Tandai satu pesan sebagai sudah dibaca (idempoten).
+     */
     public function markAsRead($id)
     {
         $contact = Contact::find($id);
@@ -59,6 +74,9 @@ class ContactController extends Controller
         ]);
     }
 
+    /**
+     * Hapus satu pesan dari inbox.
+     */
     public function destroy($id)
     {
         $contact = Contact::find($id);

@@ -62,7 +62,7 @@ export default function AdminPortfoliosPage() {
       key: "title",
       header: "Proyek",
       render: (portfolio) => (
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-12 w-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-slate-100 text-xs text-slate-400">
             {portfolio.images?.[0]?.image_url ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -75,9 +75,11 @@ export default function AdminPortfoliosPage() {
               "—"
             )}
           </span>
-          <div>
-            <p className="font-medium text-slate-900">{portfolio.title}</p>
-            <p className="max-w-xs truncate text-xs text-slate-500">
+          <div className="min-w-0">
+            <p className="max-w-[100px] truncate font-medium text-slate-900 sm:max-w-none">
+              {portfolio.title}
+            </p>
+            <p className="max-w-[100px] truncate text-xs text-slate-500 sm:max-w-xs">
               {portfolio.short_description}
             </p>
           </div>
@@ -87,16 +89,19 @@ export default function AdminPortfoliosPage() {
     {
       key: "project_date",
       header: "Tanggal proyek",
+      className: "hidden sm:table-cell",
       render: (portfolio) => portfolio.project_date ?? "-",
     },
     {
       key: "images",
       header: "Gambar",
+      className: "hidden sm:table-cell",
       render: (portfolio) => portfolio.images?.length ?? 0,
     },
     {
       key: "updated_at",
       header: "Diperbarui",
+      className: "hidden sm:table-cell",
       render: (portfolio) => formatDateTime(portfolio.updated_at),
     },
     {
@@ -104,7 +109,7 @@ export default function AdminPortfoliosPage() {
       header: "Aksi",
       className: "text-right",
       render: (portfolio) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex w-[104px] flex-wrap justify-end gap-1.5 sm:w-auto sm:flex-nowrap sm:gap-2">
           <a
             href={`/portfolio/${portfolio.slug}`}
             target="_blank"

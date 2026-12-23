@@ -31,9 +31,11 @@ export default function AdminDashboardLayout({ children }) {
   const [open, setOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
-  // Guard sisi klien: tanpa token, kembalikan ke halaman login.
+  // Guard sisi klien: tanpa token, hapus sesi (termasuk cookie) agar
+  // middleware tidak memantulkan kembali ke dashboard, lalu ke login.
   useEffect(() => {
     if (!getToken()) {
+      clearSession();
       router.replace("/admin/login");
       return;
     }

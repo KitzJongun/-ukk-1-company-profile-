@@ -37,10 +37,12 @@ export default async function ContactPage() {
         <div className="lg:col-span-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
             <h2 className="text-lg font-semibold text-slate-900">
-              Kirim pesan
+              Formulir pelaporan &amp; kontak
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Semua kolom wajib diisi.
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              Sampaikan kebutuhan, pertanyaan, atau laporan Anda. Kolom bertanda{" "}
+              <span aria-hidden="true" className="font-semibold text-red-600">*</span> wajib diisi;
+              kolom lain boleh dikosongkan.
             </p>
             <div className="mt-6">
               <ContactForm />
@@ -61,6 +63,24 @@ export default async function ContactPage() {
                 </div>
               ))}
             </dl>
+
+            <div className="mt-7 border-t border-slate-700 pt-5">
+              <h3 className="text-sm font-semibold text-white">Setelah Anda mengirim pesan</h3>
+              <ol className="mt-3 space-y-2.5 text-sm text-slate-300">
+                <li className="flex gap-2.5">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-700 text-xs font-semibold text-white">1</span>
+                  <span>Pesan masuk ke inbox admin dan otomatis ditandai belum dibaca.</span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-700 text-xs font-semibold text-white">2</span>
+                  <span>Tim kami meninjau kebutuhan Anda maksimal 1×24 jam kerja.</span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-slate-700 text-xs font-semibold text-white">3</span>
+                  <span>Kami membalas via email atau telepon dengan langkah selanjutnya.</span>
+                </li>
+              </ol>
+            </div>
           </div>
         </aside>
       </section>

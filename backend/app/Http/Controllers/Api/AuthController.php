@@ -8,8 +8,17 @@ use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
+/**
+ * Autentikasi administrator berbasis Laravel Sanctum.
+ *
+ * Login menghasilkan personal access token yang dikirim frontend sebagai
+ * header `Authorization: Bearer <token>`. Logout mencabut token aktif.
+ */
 class AuthController extends Controller
 {
+    /**
+     * Verifikasi kredensial admin lalu terbitkan token baru.
+     */
     public function login(LoginRequest $request)
     {
         $admin = Admin::where('email', $request->email)->first();
@@ -29,6 +38,9 @@ class AuthController extends Controller
         ], 200);
     }
 
+    /**
+     * Kembalikan data admin yang sedang terautentikasi.
+     */
     public function me(Request $request)
     {
         return response()->json([
@@ -36,6 +48,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Cabut token yang dipakai pada request saat ini.
+     */
     public function logout(Request $request)
     {
         $request->user()->currentAccessToken()->delete();

@@ -4,6 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Pesan dari formulir kontak/pelaporan publik (tabel `contacts`).
+ * Memiliki flag `is_read` untuk status inbox admin.
+ */
 class Contact extends Model
 {
     protected $fillable = [

@@ -21,10 +21,30 @@ Desain antarmuka dirancang terlebih dahulu menggunakan Figma:
 ## Struktur Proyek
 
 ```text
-ukk-1/x
-├── backend/    # Laravel REST API
-└── frontend/   # Next.js App Router
+ukk-1/
+├── backend/                # Laravel REST API (Sanctum, MySQL)
+├── frontend/               # Next.js App Router + Tailwind CSS
+├── docs/                   # Dokumentasi arsitektur, API, database, UI/UX, pengujian
+├── scripts/smoke-test.ps1  # Smoke test end-to-end
+├── DESIGN.md               # Sistem desain (warna, tipografi, spacing, komponen)
+├── UI_USER.md              # Deskripsi tampilan & perilaku UI
+└── README.md
 ```
+
+## Dokumentasi
+
+| Dokumen | Isi |
+|---|---|
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Arsitektur client-server, alur login/CRUD/kontak, peta dokumentasi kode |
+| [`docs/API.md`](docs/API.md) | Seluruh endpoint REST API beserta contoh request/response |
+| [`docs/DATABASE.md`](docs/DATABASE.md) | ERD, struktur tabel, relasi, matriks CRUD, data seeder |
+| [`docs/UI_UX.md`](docs/UI_UX.md) | Kaidah UI/UX, aksesibilitas, form kontak komunikatif, responsivitas |
+| [`docs/TESTING.md`](docs/TESTING.md) | Cara menjalankan pengujian + bukti hasil testing |
+| [`DESIGN.md`](DESIGN.md) | Design system: palet warna, tipografi, spacing, komponen |
+| [`UI_USER.md`](UI_USER.md) | Penjelasan halaman publik, panel admin, dan perilaku form |
+
+Kode backend (controller, model, request) dan helper frontend diberi komentar
+PHPDoc/JSDoc agar alur program mudah dipahami.
 
 ## Prasyarat
 
@@ -32,6 +52,61 @@ ukk-1/x
 - Composer
 - Node.js >= 20
 - npm
+
+## Kebutuhan Teknis & Spesifikasi Perangkat
+
+### Perangkat Keras (minimum)
+
+| Komponen | Spesifikasi |
+|---|---|
+| Prosesor | Dual-core 2 GHz |
+| RAM | 4 GB (disarankan 8 GB) |
+| Penyimpanan | 2 GB ruang kosong |
+| Jaringan | Internet untuk instalasi dependency dan akses Figma |
+
+### Perangkat Lunak
+
+| Kebutuhan | Keterangan |
+|---|---|
+| Sistem operasi | Windows 10/11, macOS, atau Linux |
+| Text editor / IDE | Visual Studio Code (atau sejenis) |
+| Desain UI/UX | Figma untuk prototype/mockup antarmuka publik |
+| PHP | >= 8.4 dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo` |
+| Composer | 2.x |
+| Database | MySQL 8 / MariaDB (XAMPP, Laragon, atau Herd) |
+| Node.js & npm | Node.js >= 20 |
+| Browser | Chrome / Edge / Firefox versi terbaru |
+
+## Peran & Hak Akses (Privilege)
+
+| Kemampuan | Guest (pengunjung) | Admin |
+|---|:---:|:---:|
+| Melihat halaman publik (Home, About, Services, Portfolio, Contact) | Ya | Ya |
+| Mengirim formulir kontak | Ya | Ya |
+| Login ke `/admin/login` | Tidak | Ya |
+| CRUD Pages, Services, Portfolios | Tidak | Ya |
+| Melihat, menandai dibaca, dan menghapus pesan kontak | Tidak | Ya |
+| Mengubah informasi kontak situs (alamat, email, telepon, jam kerja) | Tidak | Ya |
+
+Arsitektur aplikasi berbasis web **client-server**: frontend Next.js berkomunikasi dengan REST API Laravel menggunakan `fetch` (`frontend/lib/api.js`), dan data disimpan di MySQL. Panel admin dibangun menggunakan **Tailwind CSS**.
+
+## Alur Pengerjaan
+
+1. Kebutuhan teknis dan spesifikasi perangkat dicatat pada bagian di atas.
+2. Peralatan dan bahan disiapkan sesuai daftar perangkat lunak.
+3. Kelompok berisi 4–5 personil — isi tabel berikut:
+
+| No | Nama | Peran |
+|---|---|---|
+| 1 | *(isi nama)* | Backend / API Laravel |
+| 2 | *(isi nama)* | Frontend publik Next.js |
+| 3 | *(isi nama)* | Frontend admin & integrasi API |
+| 4 | *(isi nama)* | Database & desain UI/UX |
+| 5 | *(isi nama)* | Dokumentasi & pengujian |
+
+4. Install text editor (VS Code) dan software pendukung: PHP, Composer, MySQL, Node.js, npm, browser, serta akses Figma.
+5. Interpretasi spesifikasi: aplikasi client-server berbasis web dengan pembagian privilege **administrator** dan **guest** (lihat tabel hak akses).
+6. Desain User Interface: mockup/prototype Figma (tautan di atas), sistem desain di `DESIGN.md`, deskripsi UI di `UI_USER.md`, dengan fitur minimal sesuai daftar hak akses.
 
 ## Menjalankan Backend
 
@@ -74,10 +149,10 @@ Frontend tersedia di `http://localhost:3000`.
 
 ### Publik
 - Beranda
-- Tentang
-- Layanan
-- Portofolio
-- Kontak
+- Tentang (konten dari halaman `about` yang dikelola admin)
+- Layanan (daftar + halaman detail dari deskripsi layanan)
+- Portofolio (daftar + halaman detail dengan galeri gambar)
+- Kontak (informasi kontak dari pengaturan admin + formulir pelaporan/kontak komunikatif dengan validasi dua lapis, penanda wajib/opsional, teks bantuan, ringkasan error, fokus otomatis ke kolom bermasalah, penghitung karakter, dan status pengiriman)
 - SEO metadata, sitemap, dan robots.txt
 - Informasi kontak dinamis dari pengaturan situs
 
@@ -113,19 +188,27 @@ Frontend tersedia di `http://localhost:3000`.
 
 ## Pengujian
 
-Backend:
+Backend (PHPUnit — 30 test, 116 assertion):
 
 ```bash
 cd backend
 ./vendor/bin/phpunit
 ```
 
-Frontend:
+Frontend (build produksi):
 
 ```bash
 cd frontend
 npm run build
 ```
+
+Smoke test end-to-end (saat backend & frontend berjalan — 20 pemeriksaan):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/smoke-test.ps1
+```
+
+Rincian skenario dan bukti hasil pengujian ada di [`docs/TESTING.md`](docs/TESTING.md).
 
 ## Catatan
 

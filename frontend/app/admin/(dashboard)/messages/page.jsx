@@ -132,15 +132,17 @@ export default function AdminMessagesPage() {
               message.is_read ? "bg-transparent" : "bg-brand-500"
             }`}
           />
-          <div>
+          <div className="min-w-0">
             <p
-              className={`text-slate-900 ${
+              className={`max-w-[130px] truncate text-slate-900 sm:max-w-none ${
                 message.is_read ? "font-medium" : "font-semibold"
               }`}
             >
               {message.name}
             </p>
-            <p className="text-xs text-slate-500">{message.email}</p>
+            <p className="max-w-[130px] truncate text-xs text-slate-500 sm:max-w-none">
+              {message.email}
+            </p>
           </div>
         </div>
       ),
@@ -148,6 +150,7 @@ export default function AdminMessagesPage() {
     {
       key: "message",
       header: "Pesan",
+      className: "hidden sm:table-cell",
       render: (message) => (
         <p className="max-w-md truncate text-slate-600">{message.message}</p>
       ),
@@ -155,6 +158,7 @@ export default function AdminMessagesPage() {
     {
       key: "status",
       header: "Status",
+      className: "hidden sm:table-cell",
       render: (message) => (
         <span
           className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
@@ -170,6 +174,7 @@ export default function AdminMessagesPage() {
     {
       key: "created_at",
       header: "Diterima",
+      className: "hidden sm:table-cell",
       render: (message) => formatDateTime(message.created_at),
     },
     {
@@ -177,7 +182,7 @@ export default function AdminMessagesPage() {
       header: "Aksi",
       className: "text-right",
       render: (message) => (
-        <div className="flex justify-end gap-2">
+        <div className="flex w-[104px] flex-wrap justify-end gap-1.5 sm:w-auto sm:flex-nowrap sm:gap-2">
           <button
             type="button"
             onClick={() => openMessage(message)}

@@ -57,7 +57,7 @@ export default function DataTable({
                 <th
                   key={column.key}
                   scope="col"
-                  className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 ${
+                  className={`px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-4 ${
                     column.className ?? ""
                   }`}
                 >
@@ -72,7 +72,7 @@ export default function DataTable({
                 {columns.map((column) => (
                   <td
                     key={column.key}
-                    className={`px-4 py-3 align-top text-slate-700 ${column.className ?? ""}`}
+                    className={`px-3 py-3 align-top text-slate-700 sm:px-4 ${column.className ?? ""}`}
                   >
                     {column.render ? column.render(row) : row[column.key]}
                   </td>

@@ -36,7 +36,10 @@ const values = [
 ];
 
 export default async function AboutPage() {
-  const page = (await getPage("about")) ?? fallbackContent;
+  // Utamakan slug "about"; slug lama "about-us" tetap didukung agar data
+  // yang dibuat lewat admin sebelum perubahan ini tetap tampil.
+  const page =
+    (await getPage("about")) ?? (await getPage("about-us")) ?? fallbackContent;
 
   return (
     <>

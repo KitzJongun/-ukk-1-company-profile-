@@ -10,8 +10,17 @@ use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * CRUD layanan perusahaan.
+ *
+ * Layanan memiliki `short_description` (kartu) dan `description` opsional
+ * (halaman detail layanan). Ikon opsional disimpan di disk `public`.
+ */
 class ServiceController extends Controller
 {
+    /**
+     * Daftar semua layanan.
+     */
     public function index()
     {
         return ServiceResource::collection(Service::latest()->get());
@@ -30,6 +39,9 @@ class ServiceController extends Controller
         return new ServiceResource($service);
     }
 
+    /**
+     * Buat layanan baru beserta ikon opsional.
+     */
     public function store(StoreServiceRequest $request)
     {
         $validated = $request->validated();
@@ -38,6 +50,7 @@ class ServiceController extends Controller
             'title' => $validated['title'],
             'slug' => Service::generateSlug($validated['title']),
             'short_description' => $validated['short_description'],
+            'description' => $validated['description'] ?? null,
             'icon' => $request->hasFile('icon')
                 ? $request->file('icon')->store('services', 'public')
                 : null,
@@ -49,6 +62,9 @@ class ServiceController extends Controller
         ], 201);
     }
 
+    /**
+     * Perbarui layanan; detail boleh dikosongkan dan ikon bisa diganti/dihapus.
+     */
     public function update(UpdateServiceRequest $request, $id)
     {
         $service = Service::find($id);
@@ -66,6 +82,10 @@ class ServiceController extends Controller
 
         if (isset($validated['short_description'])) {
             $service->short_description = $validated['short_description'];
+        }
+
+        if (array_key_exists('description', $validated)) {
+            $service->description = $validated['description'];
         }
 
         if ($request->hasFile('icon')) {
@@ -86,6 +106,9 @@ class ServiceController extends Controller
         ], 200);
     }
 
+    /**
+     * Hapus layanan beserta ikonnya.
+     */
     public function destroy($id)
     {
         $service = Service::find($id);

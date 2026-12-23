@@ -9,6 +9,7 @@ export default function ServiceForm({ initial, onSaved, onCancel }) {
   const [values, setValues] = useState({
     title: initial?.title ?? "",
     short_description: initial?.short_description ?? "",
+    description: initial?.description ?? "",
   });
   const [icon, setIcon] = useState(null);
   const [removeIcon, setRemoveIcon] = useState(false);
@@ -79,6 +80,23 @@ export default function ServiceForm({ initial, onSaved, onCancel }) {
           onChange={handleChange}
           disabled={submitting}
           className={fieldInputClass(fieldError(fieldErrors, "short_description"))}
+        />
+      </Field>
+
+      <Field
+        label="Detail layanan (opsional)"
+        htmlFor="service-description-detail"
+        hint="Tampil di halaman detail layanan. Pisahkan paragraf dengan baris baru."
+        error={fieldError(fieldErrors, "description")}
+      >
+        <textarea
+          id="service-description-detail"
+          name="description"
+          rows={6}
+          value={values.description}
+          onChange={handleChange}
+          disabled={submitting}
+          className={`${fieldInputClass(fieldError(fieldErrors, "description"))} resize-y`}
         />
       </Field>
 

@@ -18,6 +18,7 @@ class ContactTest extends TestCase
             'name' => 'Budi',
             'email' => 'budi@example.com',
             'message' => 'Saya ingin bertanya soal layanan.',
+            'website' => '',
         ])
             ->assertCreated()
             ->assertJsonPath('data.name', 'Budi')
@@ -29,11 +30,47 @@ class ContactTest extends TestCase
         ]);
     }
 
-    public function test_pesan_kontak_divalidasi(): void
+    public function test_pesan_kontak_divalidasi_dengan_pesan_yang_komunikatif(): void
     {
         $this->postJson('/api/contact', ['email' => 'bukan-email'])
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['name', 'email', 'message']);
+            ->assertJsonValidationErrors(['name', 'email', 'message'])
+            ->assertJsonPath('errors.name.0', 'Mohon isi nama Anda agar kami tahu harus memanggil siapa.')
+            ->assertJsonPath('errors.email.0', 'Format email belum tepat. Contoh: nama@perusahaan.com.')
+            ->assertJsonPath('errors.message.0', 'Mohon tuliskan pesan Anda agar kami bisa membantu dengan tepat.');
+    }
+
+    public function test_telepon_dan_subjek_opsional_tersimpan(): void
+    {
+        $this->postJson('/api/contact', [
+            'name' => 'Siti',
+            'email' => 'siti@example.com',
+            'phone' => '0812 3456 7890',
+            'subject' => 'Konsultasi aplikasi',
+            'message' => 'Kami butuh aplikasi internal sederhana.',
+            'website' => '',
+        ])
+            ->assertCreated()
+            ->assertJsonPath('data.phone', '0812 3456 7890')
+            ->assertJsonPath('data.subject', 'Konsultasi aplikasi');
+
+        $this->assertDatabaseHas('contacts', [
+            'email' => 'siti@example.com',
+            'phone' => '0812 3456 7890',
+            'subject' => 'Konsultasi aplikasi',
+        ]);
+    }
+
+    public function test_pesan_terlalu_panjang_ditolak(): void
+    {
+        $this->postJson('/api/contact', [
+            'name' => 'Budi',
+            'email' => 'budi@example.com',
+            'message' => str_repeat('a', 5001),
+            'website' => '',
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.message.0', 'Pesan terlalu panjang (maksimal 5.000 karakter).');
     }
 
     public function test_honeypot_menolak_pesan_bot(): void

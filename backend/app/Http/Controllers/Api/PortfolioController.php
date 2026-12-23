@@ -11,8 +11,17 @@ use App\Models\PortfolioImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * CRUD portofolio proyek beserta galeri gambarnya.
+ *
+ * Relasi: Portfolio 1—N PortfolioImage. Saat portofolio dihapus, gambar
+ * di database (cascade) dan file di disk `public` ikut dibersihkan.
+ */
 class PortfolioController extends Controller
 {
+    /**
+     * Daftar portofolio terbaru beserta gambarnya.
+     */
     public function index()
     {
         return PortfolioResource::collection(Portfolio::with('images')->latest()->get());
@@ -31,6 +40,9 @@ class PortfolioController extends Controller
         return new PortfolioResource($portfolio);
     }
 
+    /**
+     * Buat portofolio baru dan unggah galeri gambar (opsional).
+     */
     public function store(StorePortfolioRequest $request)
     {
         $validated = $request->validated();
@@ -51,6 +63,9 @@ class PortfolioController extends Controller
         ], 201);
     }
 
+    /**
+     * Perbarui data portofolio, tambah gambar baru, dan hapus gambar terpilih.
+     */
     public function update(UpdatePortfolioRequest $request, $id)
     {
         $portfolio = Portfolio::with('images')->find($id);
@@ -89,6 +104,9 @@ class PortfolioController extends Controller
         ], 200);
     }
 
+    /**
+     * Hapus portofolio beserta seluruh file gambarnya.
+     */
     public function destroy($id)
     {
         $portfolio = Portfolio::with('images')->find($id);
@@ -106,6 +124,9 @@ class PortfolioController extends Controller
         return response()->json(['message' => 'Portofolio berhasil dihapus'], 200);
     }
 
+    /**
+     * Simpan setiap file pada field `images[]` ke disk public dan catat ke DB.
+     */
     private function storeImages(Request $request, Portfolio $portfolio): void
     {
         if (! $request->hasFile('images')) {
