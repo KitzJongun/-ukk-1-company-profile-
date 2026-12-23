@@ -24,9 +24,9 @@ Test memakai `RefreshDatabase` pada database test sehingga tidak mengubah data M
 | `tests/Feature/AuthTest.php` | Login benar/salah, toleransi huruf besar & spasi, pesan rate limit 429, validasi login, proteksi route admin tanpa token | 6 |
 | `tests/Feature/ContactTest.php` | Kirim pesan, pesan validasi komunikatif, field opsional, batas panjang pesan, honeypot anti-bot, inbox terpaginasi, tandai dibaca, hapus | 7 |
 | `tests/Feature/PageCrudTest.php` | Tambah (slug otomatis), ubah, hapus, validasi wajib | 4 |
-| `tests/Feature/ServiceCrudTest.php` | Tambah layanan dengan deskripsi, ubah, hapus, validasi | 4 |
+| `tests/Feature/ServiceCrudTest.php` | Tambah layanan dengan detail, detail opsional & bisa dikosongkan saat update, layanan publik menyertakan detail | 3 |
 | `tests/Feature/PortfolioCrudTest.php` | Lihat daftar/detail publik & admin, tambah dengan galeri gambar, ubah + hapus gambar, hapus portofolio + file, simpan/ubah `project_url`, tolak link tidak aman, validasi, tamu ditolak (401) | 8 |
-| `tests/Feature/SettingTest.php` | Ambil pengaturan publik, perbarui pengaturan admin, validasi | 3 |
+| `tests/Feature/SettingTest.php` | Ambil pengaturan publik, perbarui informasi kontak admin, tamu ditolak, validasi array | 4 |
 | `tests/Feature/ExampleTest.php` | Route web dasar merespons sukses | 1 |
 | `tests/Unit/ExampleTest.php` | Contoh unit test | 1 |
 | **Total** | | **34** |

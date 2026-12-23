@@ -93,21 +93,13 @@ Arsitektur aplikasi berbasis web **client-server**: frontend Next.js berkomunika
 
 ## Alur Pengerjaan
 
+Proyek ini dikerjakan secara mandiri (individu).
+
 1. Kebutuhan teknis dan spesifikasi perangkat dicatat pada bagian di atas.
 2. Peralatan dan bahan disiapkan sesuai daftar perangkat lunak.
-3. Kelompok berisi 4–5 personil — isi tabel berikut:
-
-| No | Nama | Peran |
-|---|---|---|
-| 1 | *(isi nama)* | Backend / API Laravel |
-| 2 | *(isi nama)* | Frontend publik Next.js |
-| 3 | *(isi nama)* | Frontend admin & integrasi API |
-| 4 | *(isi nama)* | Database & desain UI/UX |
-| 5 | *(isi nama)* | Dokumentasi & pengujian |
-
-4. Install text editor (VS Code) dan software pendukung: PHP, Composer, MySQL, Node.js, npm, browser, serta akses Figma.
-5. Interpretasi spesifikasi: aplikasi client-server berbasis web dengan pembagian privilege **administrator** dan **guest** (lihat tabel hak akses).
-6. Desain User Interface: mockup/prototype Figma (tautan di atas), sistem desain di `DESIGN.md`, deskripsi UI di `UI_USER.md`, dengan fitur minimal sesuai daftar hak akses.
+3. Install text editor (VS Code) dan software pendukung: PHP, Composer, MySQL, Node.js, npm, browser, serta akses Figma.
+4. Interpretasi spesifikasi: aplikasi client-server berbasis web dengan pembagian privilege **administrator** dan **guest** (lihat tabel hak akses).
+5. Desain User Interface: mockup/prototype Figma (tautan di atas), sistem desain di `DESIGN.md`, deskripsi UI di `UI_USER.md`, dengan fitur minimal sesuai daftar hak akses.
 
 ## Menjalankan Backend
 

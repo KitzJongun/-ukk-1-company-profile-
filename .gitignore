@@ -8,4 +8,5 @@ hme.php
 .DS_Store
 Thumbs.db
 .idea
-.vscode.impeccable/ 
+.vscode/
+.impeccable/
