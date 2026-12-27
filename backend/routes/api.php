@@ -60,6 +60,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/admin/contact-messages', [ContactController::class, 'index']);
     Route::patch('/admin/contacts/{id}/read', [ContactController::class, 'markAsRead']);
     Route::patch('/admin/contact-messages/{id}/read', [ContactController::class, 'markAsRead']);
+    Route::post('/admin/contacts/{id}/reply', [ContactController::class, 'reply']);
+    Route::post('/admin/contact-messages/{id}/reply', [ContactController::class, 'reply']);
     Route::delete('/admin/contacts/{id}', [ContactController::class, 'destroy']);
     Route::delete('/admin/contact-messages/{id}', [ContactController::class, 'destroy']);
 });

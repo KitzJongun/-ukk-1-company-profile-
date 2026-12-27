@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Pesan dari formulir kontak/pelaporan publik (tabel `contacts`).
@@ -24,6 +25,14 @@ class Contact extends Model
         return [
             'is_read' => 'boolean',
         ];
+    }
+
+    /**
+     * Balasan admin terhadap pesan ini.
+     */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(ContactReply::class)->latest('created_at');
     }
 
     /**

@@ -6,7 +6,7 @@ import DataTable from "@/components/admin/DataTable";
 import Modal from "@/components/admin/Modal";
 import Toast from "@/components/admin/Toast";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
-import { deleteContact, getAdminContacts, markContactRead } from "@/lib/api";
+import { deleteContact, getAdminContacts, markContactRead, replyContact } from "@/lib/api";
 import { clearSession, describeError, formatDateTime, getToken } from "@/lib/admin";
 
 const PER_PAGE = 10;
@@ -21,6 +21,8 @@ export default function AdminMessagesPage() {
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
   const [selected, setSelected] = useState(null);
+  const [replyText, setReplyText] = useState("");
+  const [replying, setReplying] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmTarget, setConfirmTarget] = useState(null);
 
@@ -73,6 +75,7 @@ export default function AdminMessagesPage() {
 
   const openMessage = async (message) => {
     setSelected(message);
+    setReplyText("");
 
     if (message.is_read) return;
 
@@ -86,6 +89,47 @@ export default function AdminMessagesPage() {
       );
     } catch {
       // Gagal menandai dibaca tidak boleh menghalangi admin membaca pesan.
+    }
+  };
+
+  const handleReply = async () => {
+    if (!selected || !replyText.trim()) return;
+    const token = getToken();
+    if (!token) {
+      router.replace("/admin/login");
+      return;
+    }
+
+    setReplying(true);
+    try {
+      const result = await replyContact(token, selected.id, replyText.trim());
+      const newReply = result?.data ?? {
+        id: Date.now(),
+        body: replyText.trim(),
+        created_at: new Date().toISOString(),
+      };
+
+      setSelected((current) =>
+        current
+          ? { ...current, is_read: true, replies: [...(current.replies ?? []), newReply] }
+          : current
+      );
+      setItems((prev) =>
+        prev.map((item) =>
+          item.id === selected.id ? { ...item, is_read: true } : item
+        )
+      );
+      setReplyText("");
+      setToast(result?.message || "Balasan tersimpan.");
+    } catch (requestError) {
+      if (requestError?.status === 401) {
+        clearSession();
+        router.replace("/admin/login");
+        return;
+      }
+      setError(describeError(requestError));
+    } finally {
+      setReplying(false);
     }
   };
 
@@ -318,6 +362,52 @@ export default function AdminMessagesPage() {
               <p className="mt-1 whitespace-pre-line leading-relaxed text-slate-700">
                 {selected.message}
               </p>
+            </div>
+
+            {(selected.replies ?? []).length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  Balasan terkirim
+                </p>
+                {(selected.replies ?? []).map((reply) => (
+                  <div
+                    key={reply.id}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700"
+                  >
+                    <p className="whitespace-pre-line leading-relaxed">{reply.body}</p>
+                    <p className="mt-1 text-xs text-slate-400">
+                      {formatDateTime(reply.created_at)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <label
+                htmlFor="reply-text"
+                className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
+                Balas pesan
+              </label>
+              <textarea
+                id="reply-text"
+                value={replyText}
+                onChange={(event) => setReplyText(event.target.value)}
+                rows={4}
+                placeholder="Tulis balasan yang akan dikirim ke email pengirim..."
+                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+              />
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleReply}
+                  disabled={replying || !replyText.trim()}
+                  className="btn-primary"
+                >
+                  {replying ? "Mengirim..." : "Kirim balasan"}
+                </button>
+              </div>
             </div>
 
             <div className="flex justify-end gap-3 border-t border-slate-200 pt-4">

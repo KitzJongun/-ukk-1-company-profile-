@@ -18,6 +18,13 @@ class ContactResource extends JsonResource
             'message' => $this->message,
             'is_read' => (bool) $this->is_read,
             'created_at' => $this->created_at ? $this->created_at->toISOString() : null,
+            'replies' => $this->whenLoaded('replies', function () {
+                return $this->replies->map(fn ($reply) => [
+                    'id' => $reply->id,
+                    'body' => $reply->body,
+                    'created_at' => $reply->created_at ? $reply->created_at->toISOString() : null,
+                ])->values();
+            }, []),
         ];
     }
 }

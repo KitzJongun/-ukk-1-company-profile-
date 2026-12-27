@@ -181,6 +181,15 @@ export async function markContactRead(token, id) {
   });
 }
 
+export async function replyContact(token, id, message) {
+  return apiFetch(`/admin/contact-messages/${id}/reply`, {
+    method: "POST",
+    token,
+    body: { message },
+    revalidate: 0,
+  });
+}
+
 export async function deleteContact(token, id) {
   return deleteAdminResource(token, "contact-messages", id);
 }
