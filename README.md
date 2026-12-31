@@ -16,7 +16,7 @@ Mencakup halaman publik dan panel admin untuk mengelola konten, pesan kontak, se
 
 Desain antarmuka dirancang terlebih dahulu menggunakan Figma:
 
-**[https://www.figma.com/site/MBaCWPtJR6EsUKdQSC8Xqp/Untitled?node-id=0-6&t=3EpDayXJWuVeIcHr-1]**
+**[https://www.figma.com/site/MBaCWPtJR6EsUKdQSC8Xqp/Untitled?node-id=0-1&t=STbRM83OleGBZGt6-1]**
 
 ## Struktur Proyek
 
